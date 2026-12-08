@@ -18,18 +18,84 @@ interface ProductsPageProps {
   }>;
 }
 
+const POPULAR_CATEGORY_PRIORITY = [
+  "corrugated-boxes-pads",
+  "stretch-wrap-dispensers",
+  "packaging-tape-dispensers",
+  "bubble-foam-cushioning",
+  "mailers-envelopes",
+  "poly-bags-tubing",
+  "strapping-seals-buckles",
+  "janitorial-supplies",
+  "shipping-thermal-labels",
+  "edge-protectors-dunnage",
+];
+
+function sortProductsPopularAssortment<
+  T extends {
+    featured?: boolean;
+    createdAt: Date | string;
+    category?: { slug?: string | null } | null;
+    _count?: { variants?: number };
+  }
+>(items: T[]): T[] {
+  const buckets = new Map<string, T[]>();
+  const other: T[] = [];
+
+  for (const item of items) {
+    const slug = item.category?.slug || "";
+    if (POPULAR_CATEGORY_PRIORITY.includes(slug)) {
+      const list = buckets.get(slug) || [];
+      list.push(item);
+      buckets.set(slug, list);
+    } else {
+      other.push(item);
+    }
+  }
+
+  for (const list of Array.from(buckets.values())) {
+    list.sort((a, b) => {
+      const featDiff = Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+      if (featDiff !== 0) return featDiff;
+      const varDiff = (b._count?.variants || 0) - (a._count?.variants || 0);
+      if (varDiff !== 0) return varDiff;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }
+
+  const interleaved: T[] = [];
+  let added = true;
+  let round = 0;
+  while (added) {
+    added = false;
+    for (const slug of POPULAR_CATEGORY_PRIORITY) {
+      const list = buckets.get(slug);
+      if (list && round < list.length) {
+        interleaved.push(list[round]);
+        added = true;
+      }
+    }
+    round++;
+  }
+
+  return [...interleaved, ...other];
+}
+
 export async function generateMetadata({
   searchParams,
 }: ProductsPageProps): Promise<Metadata> {
   const params = await searchParams;
   const hasFilters = Boolean(
-    params.search || params.category || params.sort || params.inStock
+    params.search ||
+      params.category ||
+      (params.sort && params.sort !== "popular") ||
+      params.inStock
   );
 
   return {
     title: "Commercial Products Catalog",
     description:
-      "Browse our complete wholesale catalog of corrugated boxes, stretch wrap, water-activated tape, industrial degreasers, sanitizers, and facility janitorial supplies.",
+      "Browse our complete wholesale catalog of corrugated boxes, stretch films, water-activated tape, industrial degreasers, sanitizers, and facility janitorial supplies.",
     alternates: {
       canonical: "/products",
     },
@@ -37,7 +103,7 @@ export async function generateMetadata({
     openGraph: {
       title: "Commercial Products Catalog | Pinnacle Distributing",
       description:
-        "Direct mill & factory wholesale packaging and janitorial supplies. Same-day regional freight dispatch.",
+        "Direct mill & factory wholesale packaging and janitorial supplies. Regional ground and LTL pallet freight available.",
     },
   };
 }
@@ -46,7 +112,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const resolvedParams = await searchParams;
   const search = resolvedParams.search || "";
   const categoryParam = resolvedParams.category || "";
-  const sort = resolvedParams.sort || "newest";
+  const sort = resolvedParams.sort || "popular";
   const inStockOnly = resolvedParams.inStock === "true";
 
   // Build Prisma query filter (combine category + search via AND so neither overwrites the other)
@@ -131,7 +197,10 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       getGlobalSettings(),
     ]);
 
-    products = fetchedProducts;
+    products =
+      sort === "popular"
+        ? sortProductsPopularAssortment(fetchedProducts)
+        : fetchedProducts;
     categories = fetchedCategories;
     totalProductsCount = count;
     ecommerceMode = globalSettings?.ecommerceMode !== false;
@@ -142,7 +211,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const isCatalogCompletelyEmpty = totalProductsCount === 0;
 
   return (
-    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto w-full">
+    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 w-full">
       {/* Breadcrumbs */}
       <nav className="flex items-center space-x-2 text-xs text-slate-500 mb-6">
         <Link href="/" className="hover:text-slate-900 transition-colors">
@@ -299,8 +368,23 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               </div>
 
               {/* Sort Dropdown Links */}
-              <div className="flex items-center space-x-2 text-xs">
-                <span className="text-slate-400 font-medium">Sort:</span>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-slate-400 font-medium mr-0.5">Sort:</span>
+                <Link
+                  href={`/products?${new URLSearchParams({
+                    ...(categoryParam ? { category: categoryParam } : {}),
+                    ...(search ? { search } : {}),
+                    ...(inStockOnly ? { inStock: "true" } : {}),
+                    sort: "popular",
+                  }).toString()}`}
+                  className={`px-2.5 py-1 rounded-md transition-colors ${
+                    sort === "popular"
+                      ? "bg-slate-900 text-white font-semibold"
+                      : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  Most Popular
+                </Link>
                 <Link
                   href={`/products?${new URLSearchParams({
                     ...(categoryParam ? { category: categoryParam } : {}),

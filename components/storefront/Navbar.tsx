@@ -86,7 +86,7 @@ export function Navbar({
     <div className="w-full flex flex-col font-sans border-b border-gray-200 bg-white">
       {/* Top Utility Strip */}
       <div className="hidden md:block bg-gray-50 border-b border-gray-200 w-full">
-        <div className="max-w-[1440px] mx-auto flex justify-between items-center py-2 px-4 sm:px-6 lg:px-10 xl:px-12 text-xs font-medium text-gray-500">
+        <div className="w-full flex justify-between items-center py-2 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 text-xs font-medium text-gray-500">
           <div>{companyName} — Commercial Packaging &amp; Janitorial Supply Partner</div>
           <div className="flex items-center space-x-6">
             <Link href="/products" className="hover:text-gray-900 transition-colors">
@@ -119,7 +119,7 @@ export function Navbar({
       </div>
 
       {/* Main Header Area */}
-      <header className="w-full max-w-[1440px] mx-auto bg-white py-4 sm:py-5 px-4 sm:px-6 lg:px-10 xl:px-12 flex flex-wrap lg:flex-nowrap items-center justify-between gap-4 lg:gap-8">
+      <header className="w-full bg-white py-4 sm:py-5 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 flex flex-wrap lg:flex-nowrap items-center justify-between gap-4 lg:gap-8">
         <div className="flex items-center gap-3">
           {/* Mobile Hamburger Button */}
           <button
@@ -155,7 +155,7 @@ export function Navbar({
         </div>
 
         {/* Search Bar */}
-        <div className="flex-1 w-full lg:max-w-3xl order-3 lg:order-none mt-2 lg:mt-0">
+        <div className="flex-1 w-full lg:max-w-4xl order-3 lg:order-none mt-2 lg:mt-0">
           <form
             action="/products"
             onSubmit={handleSearch}
@@ -340,11 +340,11 @@ export function Navbar({
 
       {/* Dark Slate Navigation Strip */}
       <nav aria-label="Main Navigation" className="w-full bg-[#1e293b] text-white">
-        <div className="max-w-[1440px] mx-auto flex items-center px-4 sm:px-6 lg:px-10 xl:px-12 justify-between">
-        <div className="flex items-center overflow-x-auto no-scrollbar">
+        <div className="w-full flex items-center px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 justify-between gap-4">
+        <div className="flex-1 min-w-0 flex items-center overflow-hidden">
           <Link
             href="/categories"
-            className="flex items-center gap-2 bg-[#151d29] hover:bg-[#0f151e] cursor-pointer py-3.5 px-5 sm:px-6 transition-colors border-r border-[#2d3748] shrink-0"
+            className="flex items-center gap-2 bg-[#151d29] hover:bg-[#0f151e] cursor-pointer py-3.5 px-4 sm:px-5 transition-colors border-r border-[#2d3748] shrink-0 whitespace-nowrap"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -354,25 +354,25 @@ export function Navbar({
 
           <Link
             href="/products"
-            className="hidden md:inline-flex py-3.5 px-5 text-sm font-medium hover:text-[#d4af37] transition-colors text-gray-200 shrink-0"
+            className="hidden md:inline-flex py-3.5 px-3.5 xl:px-4 text-sm font-medium hover:text-[#d4af37] transition-colors text-gray-200 shrink-0 whitespace-nowrap"
           >
             All Products
           </Link>
 
-          <div className="hidden lg:flex items-center">
-            {categories.slice(0, 6).map((cat) => (
+          <div className="hidden lg:flex items-center min-w-0">
+            {categories.slice(0, 5).map((cat, idx) => (
               <Link
                 key={cat.slug}
                 href={`/categories/${cat.slug}`}
-                className="py-3.5 px-5 text-sm font-medium hover:text-[#d4af37] transition-colors text-gray-300 shrink-0"
+                className={`${idx >= 4 ? "hidden xl:inline-flex" : "inline-flex"} py-3.5 px-3 xl:px-4 text-sm font-medium hover:text-[#d4af37] transition-colors text-gray-300 shrink-0 whitespace-nowrap`}
               >
                 {cat.name}
               </Link>
             ))}
-            {categories.length > 6 && (
+            {categories.length > 4 && (
               <Link
                 href="/categories"
-                className="py-3.5 px-5 text-sm font-medium hover:text-[#d4af37] transition-colors text-gray-300 flex items-center gap-1 shrink-0"
+                className="py-3.5 px-3 xl:px-4 text-sm font-medium hover:text-[#d4af37] transition-colors text-gray-300 inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
               >
                 More
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -385,7 +385,7 @@ export function Navbar({
 
         <Link
           href="/contact"
-          className="btn-tactile bg-[#d4af37] hover:bg-[#b8952f] text-[#1e293b] font-bold text-xs sm:text-sm py-3.5 px-5 sm:px-8 shrink-0"
+          className="btn-tactile bg-[#d4af37] hover:bg-[#b8952f] text-[#1e293b] font-bold text-xs sm:text-sm py-3.5 px-5 sm:px-6 shrink-0 whitespace-nowrap"
         >
           Request a Quote
         </Link>

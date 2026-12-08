@@ -163,7 +163,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       : product.price;
 
   return (
-    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto w-full space-y-16">
+    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 w-full space-y-16">
       <JsonLd data={buildProductJsonLd(product, ecommerceMode)} />
       <JsonLd data={buildBreadcrumbJsonLd(breadcrumbItems)} />
       {/* Breadcrumbs */}
@@ -218,7 +218,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <div className="flex justify-between py-2 border-b border-slate-100">
             <span className="font-medium text-slate-500">Stock Status:</span>
             <span className="font-bold text-slate-900">
-              {product.inventory > 0 ? `${product.inventory} Units In Stock` : "Backorder Available"}
+              {product.inventory > 0 ? `${product.inventory} Units In Stock` : "Available to Order"}
             </span>
           </div>
           <div className="flex justify-between py-2.5 border-b border-slate-100 text-xs">

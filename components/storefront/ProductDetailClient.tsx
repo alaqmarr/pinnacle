@@ -259,9 +259,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </>
             ) : (
               <>
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                <span className="text-xs font-bold text-amber-700 uppercase tracking-wide">
-                  Backorder Available (Ships in 3-5 days)
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-500" />
+                <span className="text-xs font-bold text-sky-700 uppercase tracking-wide">
+                  Available for Commercial Order
                 </span>
               </>
             )}
@@ -422,7 +422,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
-              <span>Ships directly from {product.originDispatch || "Dallas Logistics Warehouse"} within 24 hours.</span>
+              <span>
+                Regional ground delivery, LTL pallet freight, and authorized dock pickup available. Lead times confirmed at order or quote.
+              </span>
             </div>
             <div className="flex items-center space-x-2">
               <svg className="w-4 h-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">

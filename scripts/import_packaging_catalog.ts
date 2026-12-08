@@ -74,7 +74,11 @@ async function main() {
     });
 
     if (existingCat) {
-      if (forceResync) {
+      const needsStretchCategoryRename =
+        cat.slug === "stretch-wrap-dispensers" &&
+        existingCat.name !== cat.name;
+
+      if (forceResync || needsStretchCategoryRename) {
         await prisma.category.update({
           where: { id: existingCat.id },
           data: {
@@ -100,6 +104,32 @@ async function main() {
     }
   }
 
+  // 1b. Safely retire legacy combined "stretch-wrap" product now split into Hand, Machine & Mini Stretch Film
+  const hasSplitStretch = catalog.products.some((p) => p.slug === "hand-stretch-film");
+  if (hasSplitStretch) {
+    const legacyStretch = await prisma.product.findUnique({
+      where: { slug: "stretch-wrap" },
+    });
+    if (legacyStretch) {
+      await prisma.$transaction(async (tx) => {
+        await tx.orderItem.updateMany({
+          where: { productId: legacyStretch.id },
+          data: { productId: null, variantId: null },
+        });
+        await tx.cartItem.deleteMany({
+          where: { productId: legacyStretch.id },
+        });
+        await tx.productVariant.deleteMany({
+          where: { productId: legacyStretch.id },
+        });
+        await tx.product.delete({
+          where: { id: legacyStretch.id },
+        });
+      });
+      console.log("[Import] Retired legacy combined 'stretch-wrap' product in favor of split Stretch Film SKUs.");
+    }
+  }
+
   // 2. Upsert Products + ProductVariants (insert missing products unless --force)
   let createdProducts = 0;
   let updatedProducts = 0;
@@ -116,7 +146,8 @@ async function main() {
       style: v.style || null,
       price: Math.max(0, Math.round(v.price || 0)),
       priceUnit: v.priceUnit || null,
-      inventory: typeof v.inventory === "number" ? v.inventory : 100,
+      inventory:
+        typeof v.inventory === "number" && v.inventory > 0 ? v.inventory : 100,
       specs: JSON.stringify(v.specs || {}),
       sortOrder: idx,
     }));
@@ -130,7 +161,9 @@ async function main() {
           : 0;
     const resolvedSku = prod.sku || variantRows[0]?.sku || prod.slug;
     const resolvedInventory =
-      typeof prod.inventory === "number" ? prod.inventory : variantRows.length * 100;
+      typeof prod.inventory === "number" && prod.inventory > 0
+        ? prod.inventory
+        : Math.max(100, variantRows.length * 100);
 
     // Check if product already exists by slug or sku
     const existing = await prisma.product.findFirst({
@@ -141,6 +174,19 @@ async function main() {
 
     if (existing) {
       if (!forceResync) {
+        if (existing.inventory <= 0 && resolvedInventory > 0) {
+          await prisma.$transaction(async (tx) => {
+            await tx.product.update({
+              where: { id: existing.id },
+              data: { inventory: resolvedInventory },
+            });
+            await tx.productVariant.updateMany({
+              where: { productId: existing.id, inventory: { lte: 0 } },
+              data: { inventory: 100 },
+            });
+          });
+          updatedProducts++;
+        }
         continue;
       }
 

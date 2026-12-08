@@ -12,7 +12,7 @@ export function Footer({ settings }: { settings?: any }) {
     <footer className="w-full relative mt-16">
       {/* 4-column value strip */}
       <div className="bg-[#FAFAFA] border-y border-slate-200 w-full">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 py-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
             <div className="flex flex-col items-center text-center">
               <svg className="w-8 h-8 text-sky-700 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -48,7 +48,7 @@ export function Footer({ settings }: { settings?: any }) {
 
       {/* Main Dark Navy Body */}
       <div className="bg-[#0B1E36] text-white pt-14 pb-8 relative overflow-hidden w-full">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 relative z-10">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-10">
             {/* Column 1: Brand & About */}
             <div className="space-y-5">
@@ -164,11 +164,16 @@ export function Footer({ settings }: { settings?: any }) {
             </div>
           </div>
 
-          <div className="border-t border-[#1C324D] mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-slate-500 text-xs">
-              &copy; {new Date().getFullYear()} {companyName}. All rights reserved.
-            </p>
-            <div className="flex flex-wrap items-center gap-6 text-slate-500 text-xs">
+          <div className="border-t border-[#1C324D] mt-12 pt-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div className="space-y-1 text-slate-400 text-xs">
+              <p className="text-slate-300 font-medium">
+                &copy; {new Date().getFullYear()} Aiman Trading and Manufacturing, Inc. dba {companyName}. All rights reserved.
+              </p>
+              <p className="text-slate-400">
+                {companyName} is a DBA of Aiman Trading and Manufacturing, Inc. All contracts, invoices, and legal obligations sit with Aiman Trading and Manufacturing, Inc.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-6 text-slate-400 text-xs shrink-0">
               <Link href="/about" className="hover:text-white transition-colors">
                 Company Overview
               </Link>

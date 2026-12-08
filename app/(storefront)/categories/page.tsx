@@ -39,7 +39,7 @@ export default async function CategoriesPage() {
   }
 
   return (
-    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto w-full">
+    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 w-full">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },

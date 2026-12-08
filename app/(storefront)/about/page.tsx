@@ -21,7 +21,7 @@ export default async function AboutPage() {
   const settings = getPublicSettings(rawSettings);
 
   return (
-    <div className="w-full py-10 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto space-y-14">
+    <div className="w-full py-10 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 space-y-14">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },

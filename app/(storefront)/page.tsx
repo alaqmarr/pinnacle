@@ -5,6 +5,7 @@ import { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { getGlobalSettings, getPublicSettings } from "@/lib/settings";
 import { ProductCard } from "@/components/storefront/ProductCard";
+import { PopularBoxesWhatsAppSection } from "@/components/storefront/PopularBoxesWhatsAppSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildOrganizationAndWebsiteJsonLd } from "@/lib/seo";
 
@@ -70,7 +71,7 @@ export default async function StorefrontHomePage() {
       </section>
 
       {/* 2. Categories Section */}
-      <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto w-full">
+      <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 w-full">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-slate-100">
           <div>
             <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">
@@ -107,7 +108,7 @@ export default async function StorefrontHomePage() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6 gap-5">
             {categories.map((cat) => {
               let displayImage = "";
               if (cat.image) {
@@ -162,8 +163,11 @@ export default async function StorefrontHomePage() {
         )}
       </section>
 
+      {/* 2.5. Popular Box Sizes Direct WhatsApp Inquiry */}
+      <PopularBoxesWhatsAppSection />
+
       {/* 3. Catalog Products Section */}
-      <section className="py-14 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto w-full border-t border-slate-100">
+      <section className="py-14 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 w-full border-t border-slate-100">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">
@@ -221,7 +225,7 @@ export default async function StorefrontHomePage() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6 gap-5">
             {products.map((prod) => (
               <ProductCard key={prod.id} product={prod} />
             ))}
@@ -231,7 +235,7 @@ export default async function StorefrontHomePage() {
 
       {/* 4. Who We Are Section */}
       <section className="w-full bg-[#FAFAFA] border-y border-slate-200">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-6">
             <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#0B1E36] leading-[1.15]">
               Reliable Supplies. Stronger Operations.
@@ -296,7 +300,7 @@ export default async function StorefrontHomePage() {
 
       {/* 5. Commercial Dispatch CTA Section */}
       <section className="w-full bg-[#0B1E36]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 text-left space-y-5">
             <h2 className="text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight">
               Need Supplies for Your Facility?
