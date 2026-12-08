@@ -130,12 +130,12 @@ export default async function StorefrontHomePage() {
                   href={`/categories/${cat.slug || cat.id}`}
                   className="card-interactive group relative bg-[#F8FAFC] rounded-xl flex flex-col justify-between overflow-hidden border border-slate-200 hover:border-slate-300 hover:shadow-md min-w-0"
                 >
-                  <div className="w-full aspect-[4/3] relative flex items-center justify-center overflow-hidden bg-white border-b border-slate-100">
+                  <div className="w-full aspect-square relative flex items-center justify-center overflow-hidden bg-white border-b border-slate-100 p-2.5">
                     {displayImage ? (
                       <img
                         src={displayImage}
                         alt={cat.name}
-                        className="img-zoom-hover w-full h-full object-cover"
+                        className="img-zoom-hover w-full h-full object-contain"
                       />
                     ) : (
                       <div className="w-16 h-16 text-slate-300">

@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { EmptyState } from "@/components/storefront/EmptyState";
@@ -22,17 +22,31 @@ export async function generateStaticParams() {
   }));
 }
 
+const CATEGORY_SLUG_FALLBACKS: Record<string, string> = {
+  "stretch-films": "stretch-wrap-dispensers",
+  "stretch-wrap": "stretch-wrap-dispensers",
+};
+
 interface CategoryPageProps {
   params: Promise<{ id: string }>;
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { id } = await params;
-  const category = await prisma.category.findFirst({
+  const rawCategory = await prisma.category.findFirst({
     where: {
       OR: [{ id }, { slug: id }],
     },
+    include: {
+      _count: { select: { products: true } },
+    },
   });
+
+  const fallbackSlug = CATEGORY_SLUG_FALLBACKS[id];
+  const category =
+    (!rawCategory || rawCategory._count.products === 0) && fallbackSlug
+      ? (await prisma.category.findUnique({ where: { slug: fallbackSlug } })) || rawCategory
+      : rawCategory;
 
   if (!category) {
     return {
@@ -86,6 +100,19 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
       },
     },
   });
+
+  const fallbackSlug = CATEGORY_SLUG_FALLBACKS[id];
+  if ((!category || category.products.length === 0) && fallbackSlug) {
+    const fallbackCategory = await prisma.category.findUnique({
+      where: { slug: fallbackSlug },
+      include: {
+        _count: { select: { products: true } },
+      },
+    });
+    if (fallbackCategory && fallbackCategory._count.products > 0) {
+      redirect(`/categories/${fallbackSlug}`);
+    }
+  }
 
   if (!category) {
     return notFound();

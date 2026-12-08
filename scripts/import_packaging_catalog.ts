@@ -104,6 +104,28 @@ async function main() {
     }
   }
 
+  // 1a. Consolidate legacy/duplicate "stretch-films" category into "stretch-wrap-dispensers"
+  const targetStretchCatId = categoryIdBySlug.get("stretch-wrap-dispensers");
+  if (targetStretchCatId) {
+    const duplicateStretchCat = await prisma.category.findUnique({
+      where: { slug: "stretch-films" },
+    });
+    if (duplicateStretchCat && duplicateStretchCat.id !== targetStretchCatId) {
+      await prisma.$transaction(async (tx) => {
+        await tx.product.updateMany({
+          where: { categoryId: duplicateStretchCat.id },
+          data: { categoryId: targetStretchCatId },
+        });
+        await tx.category.delete({
+          where: { id: duplicateStretchCat.id },
+        });
+      });
+      console.log(
+        "[Import] Consolidated duplicate 'stretch-films' category into 'stretch-wrap-dispensers'."
+      );
+    }
+  }
+
   // 1b. Safely retire legacy combined "stretch-wrap" product now split into Hand, Machine & Mini Stretch Film
   const hasSplitStretch = catalog.products.some((p) => p.slug === "hand-stretch-film");
   if (hasSplitStretch) {
