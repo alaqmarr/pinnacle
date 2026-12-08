@@ -57,11 +57,15 @@ npx prisma generate
 log "Pushing Prisma schema to SQLite database..."
 npx prisma db push
 
-# 6. Build Next.js production bundle
+# 6. Sync industrial packaging catalog (idempotent: inserts new SKUs, consolidates duplicates, fixes zero-stock items)
+log "Syncing packaging catalog into SQLite database..."
+npx tsx scripts/import_packaging_catalog.ts
+
+# 7. Build Next.js production bundle
 log "Building Next.js application..."
 npm run build
 
-# 7. Restart or start application under PM2 on port $PORT
+# 8. Restart or start application under PM2 on port $PORT
 if command -v pm2 >/dev/null 2>&1; then
   if pm2 describe "$PM2_APP_NAME" >/dev/null 2>&1; then
     log "Restarting PM2 process '$PM2_APP_NAME' on port $PORT..."
