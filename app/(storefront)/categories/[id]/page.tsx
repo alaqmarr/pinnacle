@@ -119,7 +119,7 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
   }
 
   return (
-    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 w-full">
+    <div className="py-6 sm:py-10 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 w-full">
       <JsonLd data={buildCategoryCollectionJsonLd(category)} />
       <JsonLd
         data={buildBreadcrumbJsonLd([
@@ -165,9 +165,9 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
 
           <Link
             href="/products"
-            className="text-xs font-bold text-sky-600 hover:text-sky-700 whitespace-nowrap"
+            className="text-xs font-semibold text-[#0F4288] hover:underline whitespace-nowrap"
           >
-            ← Back to All Products
+            Back to All Products
           </Link>
         </div>
       </div>
@@ -184,7 +184,7 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
           secondaryActionHref="/categories"
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-5">
           {category.products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

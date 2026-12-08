@@ -148,6 +148,7 @@ export function ProductVariantsTable({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [rowQtys, setRowQtys] = useState<Record<string, number>>({});
   const [addedRowId, setAddedRowId] = useState<string | null>(null);
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
 
   const parsedVariants: ParsedVariant[] = useMemo(() => {
     return variants.map((v) => ({
@@ -303,6 +304,11 @@ export function ProductVariantsTable({
     sortCol !== "default" ||
     Object.values(specFilters).some((v) => Boolean(v && v !== "ALL"));
 
+  const mobileFilterBadgeCount =
+    (activeStyle !== "ALL" ? 1 : 0) +
+    (sortCol !== "default" ? 1 : 0) +
+    Object.values(specFilters).filter((v) => Boolean(v && v !== "ALL")).length;
+
   if (!variants || variants.length === 0) {
     return null;
   }
@@ -374,26 +380,26 @@ export function ProductVariantsTable({
       className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden"
     >
       {/* DataTable Header & Toolbar */}
-      <div className="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="p-4 sm:p-6 border-b border-slate-200 bg-slate-50/70 space-y-3.5 sm:space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-lg font-bold text-slate-900 uppercase tracking-wider">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">
                 Available Sizes &amp; Variants
               </h2>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 tabular-nums">
-                {variants.length} {variants.length === 1 ? "Option" : "Options"}
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0F4288] border border-sky-200 tabular-nums">
+                {variants.length} {variants.length === 1 ? "option" : "options"}
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Search in real time by dimensions, SKU, grade, or spec — click column headers to sort or any row to select.
+              Search in real time by dimensions, SKU, grade, or spec. Click column headers to sort on desktop.
             </p>
           </div>
 
           {variants.length > 1 && (
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-2">
               {/* Realtime Multi-Token Search */}
-              <div className="relative flex-1 sm:flex-none sm:w-72">
+              <div className="relative flex-1 sm:w-72">
                 <input
                   type="search"
                   value={searchTerm}
@@ -433,11 +439,29 @@ export function ProductVariantsTable({
                 )}
               </div>
 
-              {/* Quick Sort Selector */}
-              <div className="flex items-center gap-1.5">
+              {/* Mobile Toggle for Filters & Sort */}
+              <button
+                type="button"
+                onClick={() => setMobileControlsOpen((prev) => !prev)}
+                aria-expanded={mobileControlsOpen}
+                className="sm:hidden min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+              >
+                <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                <span>Filters</span>
+                {mobileFilterBadgeCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-[#0F4288] text-white text-[10px] font-bold tabular-nums">
+                    {mobileFilterBadgeCount}
+                  </span>
+                )}
+              </button>
+
+              {/* Quick Sort Selector (desktop inline) */}
+              <div className="hidden sm:flex items-center gap-1.5">
                 <label
                   htmlFor="variant-quick-sort"
-                  className="text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap"
+                  className="text-xs font-semibold text-slate-500 whitespace-nowrap"
                 >
                   Sort:
                 </label>
@@ -445,99 +469,128 @@ export function ProductVariantsTable({
                   id="variant-quick-sort"
                   value={quickSortValue}
                   onChange={(e) => handleQuickSortChange(e.target.value)}
-                  className="px-2.5 py-2 text-base sm:text-xs font-medium bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="px-2.5 py-2 text-xs font-medium bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
                 >
-                  <option value="default">Catalog Order</option>
-                  <option value="size:asc">Size: Small → Large</option>
-                  <option value="size:desc">Size: Large → Small</option>
+                  <option value="default">Catalog order</option>
+                  <option value="size:asc">Size: Small to Large</option>
+                  <option value="size:desc">Size: Large to Small</option>
                   {ecommerceMode && (
                     <>
-                      <option value="price:asc">Price: Low → High</option>
-                      <option value="price:desc">Price: High → Low</option>
+                      <option value="price:asc">Price: Low to High</option>
+                      <option value="price:desc">Price: High to Low</option>
                     </>
                   )}
-                  <option value="sku:asc">Stock Code: A → Z</option>
-                  <option value="sku:desc">Stock Code: Z → A</option>
+                  <option value="sku:asc">Stock code: A to Z</option>
+                  <option value="sku:desc">Stock code: Z to A</option>
                 </select>
               </div>
             </div>
           )}
         </div>
 
-        {/* Filter Controls Row: Style Pills + Spec Attribute Dropdowns */}
-        {(distinctStyles.length >= 2 || filterableSpecColumns.length > 0) && (
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            {distinctStyles.length >= 2 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-0.5">
-                  Style / Grade:
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveStyle("ALL");
-                    setCurrentPage(1);
-                  }}
-                  className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-colors ${
-                    activeStyle === "ALL"
-                      ? "bg-slate-900 text-white"
-                      : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
-                  }`}
-                >
-                  All ({variants.length})
-                </button>
-                {distinctStyles.map((st) => {
-                  const count = parsedVariants.filter((v) => v.cleanStyle === st).length;
-                  return (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => {
-                        setActiveStyle(st);
-                        setCurrentPage(1);
-                      }}
-                      className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-colors ${
-                        activeStyle === st
-                          ? "bg-slate-900 text-white"
-                          : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
-                      }`}
-                    >
-                      {st} ({count})
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+        {/* Filter Controls Row: Expandable on mobile, inline on sm+ */}
+        <div className={`${mobileControlsOpen ? "block" : "hidden sm:block"} space-y-3`}>
+          {/* Mobile Sort Select inside expandable controls */}
+          {variants.length > 1 && (
+            <div className="sm:hidden flex items-center gap-2">
+              <label htmlFor="variant-quick-sort-mobile" className="text-xs font-semibold text-slate-600 shrink-0">
+                Sort by:
+              </label>
+              <select
+                id="variant-quick-sort-mobile"
+                value={quickSortValue}
+                onChange={(e) => handleQuickSortChange(e.target.value)}
+                className="flex-1 min-h-[40px] px-2.5 py-1.5 text-base bg-white border border-slate-300 rounded-lg text-slate-800"
+              >
+                <option value="default">Catalog order</option>
+                <option value="size:asc">Size: Small to Large</option>
+                <option value="size:desc">Size: Large to Small</option>
+                {ecommerceMode && (
+                  <>
+                    <option value="price:asc">Price: Low to High</option>
+                    <option value="price:desc">Price: High to Low</option>
+                  </>
+                )}
+                <option value="sku:asc">Stock code: A to Z</option>
+                <option value="sku:desc">Stock code: Z to A</option>
+              </select>
+            </div>
+          )}
 
-            {filterableSpecColumns.map(({ col, values }) => (
-              <div key={col} className="flex items-center gap-1.5">
-                <label
-                  htmlFor={`spec-filter-${col}`}
-                  className="text-[11px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap"
-                >
-                  {col}:
-                </label>
-                <select
-                  id={`spec-filter-${col}`}
-                  value={specFilters[col] || "ALL"}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setSpecFilters((prev) => ({ ...prev, [col]: val }));
-                    setCurrentPage(1);
-                  }}
-                  className="px-2 py-1 text-base sm:text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                >
-                  <option value="ALL">All</option>
-                  {values.map((v) => (
-                    <option key={v} value={v}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ))}
-          </div>
-        )}
+          {(distinctStyles.length >= 2 || filterableSpecColumns.length > 0) && (
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              {distinctStyles.length >= 2 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-semibold text-slate-500 mr-0.5">
+                    Style:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveStyle("ALL");
+                      setCurrentPage(1);
+                    }}
+                    className={`text-xs px-2.5 py-1.5 rounded-md font-semibold transition-colors ${
+                      activeStyle === "ALL"
+                        ? "bg-[#0B1E36] text-white"
+                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    All ({variants.length})
+                  </button>
+                  {distinctStyles.map((st) => {
+                    const count = parsedVariants.filter((v) => v.cleanStyle === st).length;
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => {
+                          setActiveStyle(st);
+                          setCurrentPage(1);
+                        }}
+                        className={`text-xs px-2.5 py-1.5 rounded-md font-semibold transition-colors ${
+                          activeStyle === st
+                            ? "bg-[#0B1E36] text-white"
+                            : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                        }`}
+                      >
+                        {st} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {filterableSpecColumns.map(({ col, values }) => (
+                <div key={col} className="flex items-center gap-1.5">
+                  <label
+                    htmlFor={`spec-filter-${col}`}
+                    className="text-xs font-semibold text-slate-500 whitespace-nowrap"
+                  >
+                    {col}:
+                  </label>
+                  <select
+                    id={`spec-filter-${col}`}
+                    value={specFilters[col] || "ALL"}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSpecFilters((prev) => ({ ...prev, [col]: val }));
+                      setCurrentPage(1);
+                    }}
+                    className="px-2.5 py-1.5 text-base sm:text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  >
+                    <option value="ALL">All</option>
+                    {values.map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Active Result Count & Page Size Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 text-xs text-slate-500">
@@ -588,19 +641,184 @@ export function ProductVariantsTable({
         </div>
       </div>
 
-      {/* Responsive Matrix Table */}
-      <div className="overflow-x-auto">
+      {/* Mobile Variant Cards (< md, zero horizontal table scrolling) */}
+      <div className="md:hidden divide-y divide-slate-200">
+        {visibleVariants.length === 0 ? (
+          <div className="py-10 px-4 text-center text-slate-500 space-y-2">
+            <p className="font-semibold text-slate-700 text-sm">No matching options found.</p>
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="text-xs font-semibold text-[#0F4288] underline"
+            >
+              Reset search and filters
+            </button>
+          </div>
+        ) : (
+          visibleVariants.map((variant) => {
+            const isSelected = variant.id === selectedVariantId;
+            const isJustAdded = addedRowId === variant.id;
+            const qty = rowQtys[variant.id] || 1;
+            const specEntries = specColumns
+              .map((col) => [col, variant.parsedSpecs[col]] as const)
+              .filter(([, val]) => Boolean(val && val !== "-" && val !== "—"));
+
+            return (
+              <div
+                key={`m-${variant.id}`}
+                onClick={() => onSelectVariant && onSelectVariant(variant)}
+                className={`p-4 space-y-3 transition-colors ${
+                  isSelected ? "bg-sky-50/70" : "bg-white"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      {isSelected && (
+                        <span className="w-2 h-2 rounded-full bg-sky-600 shrink-0" />
+                      )}
+                      <span className="font-mono text-xs font-bold text-slate-500">
+                        {variant.sku}
+                      </span>
+                    </div>
+                    <p className="text-sm font-bold text-slate-900 mt-0.5 tabular-nums">
+                      {variant.cleanSize}
+                    </p>
+                    {variant.cleanStyle && (
+                      <p className="text-xs text-slate-500 mt-0.5">{variant.cleanStyle}</p>
+                    )}
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    {ecommerceMode ? (
+                      variant.price > 0 ? (
+                        <div>
+                          <span className="font-extrabold text-[#0B1E36] text-base tabular-nums">
+                            {formatUSD(variant.price)}
+                          </span>
+                          {variant.cleanPriceUnit && (
+                            <span className="block text-[10px] text-slate-400">
+                              {variant.cleanPriceUnit}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="inline-block px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
+                          Call for quote
+                        </span>
+                      )
+                    ) : (
+                      <span className="inline-block text-xs font-medium text-slate-500">
+                        Quote on request
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {specEntries.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {specEntries.map(([k, val]) => (
+                      <span
+                        key={k}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-[11px] text-slate-700 tabular-nums"
+                      >
+                        <span className="text-slate-400">{k}:</span>
+                        <span className="font-medium">{val}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div
+                  className="flex items-center gap-2 pt-1"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {ecommerceMode && variant.price > 0 ? (
+                    <>
+                      <input
+                        type="number"
+                        min={1}
+                        max={9999}
+                        value={qty}
+                        onChange={(e) =>
+                          setRowQtys((prev) => ({
+                            ...prev,
+                            [variant.id]: Math.max(1, parseInt(e.target.value, 10) || 1),
+                          }))
+                        }
+                        aria-label={`Quantity for ${variant.sku}`}
+                        className="w-16 min-h-[40px] px-2 text-center text-base font-mono border border-slate-300 rounded-lg bg-white tabular-nums"
+                      />
+                      <button
+                        type="button"
+                        onClick={(e) => handleRowAdd(e, variant)}
+                        className={`flex-1 min-h-[40px] px-3 rounded-lg font-semibold text-xs text-white transition-colors ${
+                          isJustAdded
+                            ? "bg-emerald-600"
+                            : "bg-[#0B1E36] hover:bg-[#0F4288]"
+                        }`}
+                      >
+                        {isJustAdded ? "Added" : "Add to cart"}
+                      </button>
+                    </>
+                  ) : !ecommerceMode ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={(e) => handleRowAdd(e, variant)}
+                        className={`flex-1 min-h-[40px] px-3 rounded-lg font-semibold text-xs text-white transition-colors ${
+                          isJustAdded
+                            ? "bg-emerald-600"
+                            : "bg-[#0B1E36] hover:bg-[#0F4288]"
+                        }`}
+                      >
+                        {isJustAdded ? "Added to quote" : "Add to quote"}
+                      </button>
+                      <a
+                        href={buildWhatsAppUrl(
+                          whatsappNumber,
+                          `${product.name} (${variant.cleanSize})`,
+                          variant.sku,
+                          typeof window !== "undefined" ? window.location.href : undefined,
+                          qty
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[40px] px-3.5 inline-flex items-center justify-center rounded-lg font-semibold text-xs bg-[#16A34A] hover:bg-[#15803D] text-white"
+                      >
+                        WhatsApp
+                      </a>
+                    </>
+                  ) : (
+                    <Link
+                      href={`/contact?subject=${encodeURIComponent(
+                        `Quote Inquiry: ${product.name} (${variant.sku} - ${variant.cleanSize})`
+                      )}`}
+                      className="w-full min-h-[40px] flex items-center justify-center rounded-lg font-semibold text-xs bg-amber-600 hover:bg-amber-700 text-white"
+                    >
+                      Request quote
+                    </Link>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Matrix Table (>= md) */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-slate-900 text-white uppercase tracking-wider text-[11px]">
+            <tr className="bg-[#0B1E36] text-white text-xs">
               <th
-                className="py-3 px-4 font-bold whitespace-nowrap"
+                className="py-3 px-4 font-semibold whitespace-nowrap"
                 aria-sort={sortCol === "sku" ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
               >
                 <button
                   type="button"
                   onClick={() => toggleHeaderSort("sku")}
-                  className="inline-flex items-center font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer"
+                  className="inline-flex items-center font-semibold hover:text-sky-300 transition-colors cursor-pointer"
                 >
                   Stock Code
                   <SortIcon active={sortCol === "sku"} dir={sortDir} />
@@ -608,7 +826,7 @@ export function ProductVariantsTable({
               </th>
               {hasLegacySku && (
                 <th
-                  className="py-3 px-4 font-bold whitespace-nowrap"
+                  className="py-3 px-4 font-semibold whitespace-nowrap"
                   aria-sort={
                     sortCol === "legacySku"
                       ? sortDir === "asc"
@@ -620,7 +838,7 @@ export function ProductVariantsTable({
                   <button
                     type="button"
                     onClick={() => toggleHeaderSort("legacySku")}
-                    className="inline-flex items-center font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer"
+                    className="inline-flex items-center font-semibold hover:text-sky-300 transition-colors cursor-pointer"
                   >
                     Legacy Code
                     <SortIcon active={sortCol === "legacySku"} dir={sortDir} />
@@ -629,7 +847,7 @@ export function ProductVariantsTable({
               )}
               {hasStyle && (
                 <th
-                  className="py-3 px-4 font-bold whitespace-nowrap"
+                  className="py-3 px-4 font-semibold whitespace-nowrap"
                   aria-sort={
                     sortCol === "style"
                       ? sortDir === "asc"
@@ -641,7 +859,7 @@ export function ProductVariantsTable({
                   <button
                     type="button"
                     onClick={() => toggleHeaderSort("style")}
-                    className="inline-flex items-center font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer"
+                    className="inline-flex items-center font-semibold hover:text-sky-300 transition-colors cursor-pointer"
                   >
                     Style / Grade
                     <SortIcon active={sortCol === "style"} dir={sortDir} />
@@ -649,7 +867,7 @@ export function ProductVariantsTable({
                 </th>
               )}
               <th
-                className="py-3 px-4 font-bold whitespace-nowrap"
+                className="py-3 px-4 font-semibold whitespace-nowrap"
                 aria-sort={
                   sortCol === "size"
                     ? sortDir === "asc"
@@ -661,7 +879,7 @@ export function ProductVariantsTable({
                 <button
                   type="button"
                   onClick={() => toggleHeaderSort("size")}
-                  className="inline-flex items-center font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer"
+                  className="inline-flex items-center font-semibold hover:text-sky-300 transition-colors cursor-pointer"
                 >
                   Size / Description
                   <SortIcon active={sortCol === "size"} dir={sortDir} />
@@ -672,7 +890,7 @@ export function ProductVariantsTable({
                 return (
                   <th
                     key={col}
-                    className="py-3 px-4 font-bold whitespace-nowrap"
+                    className="py-3 px-4 font-semibold whitespace-nowrap"
                     aria-sort={
                       sortCol === specSortKey
                         ? sortDir === "asc"
@@ -684,7 +902,7 @@ export function ProductVariantsTable({
                     <button
                       type="button"
                       onClick={() => toggleHeaderSort(specSortKey)}
-                      className="inline-flex items-center font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center font-semibold hover:text-sky-300 transition-colors cursor-pointer"
                     >
                       {col}
                       <SortIcon active={sortCol === specSortKey} dir={sortDir} />
@@ -694,7 +912,7 @@ export function ProductVariantsTable({
               })}
               {ecommerceMode && (
                 <th
-                  className="py-3 px-4 font-bold whitespace-nowrap text-right"
+                  className="py-3 px-4 font-semibold whitespace-nowrap text-right"
                   aria-sort={
                     sortCol === "price"
                       ? sortDir === "asc"
@@ -706,14 +924,14 @@ export function ProductVariantsTable({
                   <button
                     type="button"
                     onClick={() => toggleHeaderSort("price")}
-                    className="inline-flex items-center justify-end font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer ml-auto"
+                    className="inline-flex items-center justify-end font-semibold hover:text-sky-300 transition-colors cursor-pointer ml-auto"
                   >
                     {primaryPriceUnit}
                     <SortIcon active={sortCol === "price"} dir={sortDir} />
                   </button>
                 </th>
               )}
-              <th className="py-3 px-4 font-bold whitespace-nowrap text-right">
+              <th className="py-3 px-4 font-semibold whitespace-nowrap text-right">
                 {ecommerceMode ? "Order" : "Quote"}
               </th>
             </tr>
@@ -914,7 +1132,7 @@ export function ProductVariantsTable({
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               className="px-2.5 py-1.5 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              ← Prev
+              Prev
             </button>
 
             {pageNumbers.map((item, idx) =>
@@ -930,7 +1148,7 @@ export function ProductVariantsTable({
                   aria-current={item === safePage ? "page" : undefined}
                   className={`min-w-[32px] px-2.5 py-1.5 rounded border text-xs font-bold tabular-nums transition-colors ${
                     item === safePage
-                      ? "bg-slate-900 border-slate-900 text-white"
+                      ? "bg-[#0B1E36] border-[#0B1E36] text-white"
                       : "bg-white border-slate-300 text-slate-700 hover:bg-slate-100"
                   }`}
                 >
@@ -945,7 +1163,7 @@ export function ProductVariantsTable({
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               className="px-2.5 py-1.5 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              Next →
+              Next
             </button>
           </nav>
         </div>

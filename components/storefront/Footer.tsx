@@ -12,8 +12,8 @@ export function Footer({ settings }: { settings?: any }) {
     <footer className="w-full relative mt-16">
       {/* 4-column value strip */}
       <div className="bg-[#FAFAFA] border-y border-slate-200 w-full">
-        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 py-10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 py-8 sm:py-10">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-8">
             <div className="flex flex-col items-center text-center">
               <svg className="w-8 h-8 text-sky-700 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -70,7 +70,7 @@ export function Footer({ settings }: { settings?: any }) {
 
             {/* Column 2: Catalog Navigation */}
             <div>
-              <h3 className="text-white font-bold tracking-wider uppercase text-sm mb-5">
+              <h3 className="text-white font-semibold text-sm mb-4">
                 Catalog &amp; Company
               </h3>
               <ul className="space-y-3.5">
@@ -104,7 +104,7 @@ export function Footer({ settings }: { settings?: any }) {
 
             {/* Column 3: Wholesale Portal */}
             <div>
-              <h3 className="text-white font-bold tracking-wider uppercase text-sm mb-5">
+              <h3 className="text-white font-semibold text-sm mb-4">
                 Wholesale Accounts
               </h3>
               <ul className="space-y-3.5">
@@ -133,7 +133,7 @@ export function Footer({ settings }: { settings?: any }) {
 
             {/* Column 4: Direct Contact */}
             <div>
-              <h3 className="text-white font-bold tracking-wider uppercase text-sm mb-5">
+              <h3 className="text-white font-semibold text-sm mb-4">
                 Dispatch &amp; Support
               </h3>
               <ul className="space-y-4 text-slate-400 text-sm">

@@ -39,7 +39,7 @@ export default async function CategoriesPage() {
   }
 
   return (
-    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 w-full">
+    <div className="py-6 sm:py-10 px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 w-full">
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -75,7 +75,7 @@ export default async function CategoriesPage() {
           secondaryActionHref="/"
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-6">
           {categories.map((category) => (
             <CategoryCard key={category.id} category={category} />
           ))}

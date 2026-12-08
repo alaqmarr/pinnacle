@@ -100,32 +100,28 @@ export function PopularBoxesWhatsAppSection() {
       aria-labelledby="popular-boxes-heading"
       className="w-full bg-slate-50/80 border-t border-slate-100"
     >
-      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 py-14 sm:py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-slate-200/80">
+      <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 2xl:px-16 py-10 sm:py-14">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-8 pb-4 border-b border-slate-200/80">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">
-              Fast-Moving Corrugated Stock
-            </p>
             <h2
               id="popular-boxes-heading"
-              className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight"
+              className="text-xl sm:text-3xl font-bold text-slate-900 tracking-tight"
             >
               Popular Box Sizes — Direct WhatsApp Inquiry
             </h2>
-            <p className="mt-1.5 text-sm text-slate-500 max-w-2xl">
-              Select a standard carton footprint below to message our warehouse desk directly on WhatsApp for bundle counts, pallet tiers, and volume pricing.
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-500 max-w-2xl">
+              Select a fast-moving carton footprint below to message our warehouse desk on WhatsApp for bundle counts and volume rates.
             </p>
           </div>
           <Link
             href="/categories/corrugated-boxes-pads"
-            className="text-xs font-bold text-[#0F4288] hover:text-sky-600 transition-colors shrink-0 inline-flex items-center gap-1 group"
+            className="text-xs font-semibold text-[#0F4288] hover:underline shrink-0"
           >
-            All Corrugated Boxes{" "}
-            <span className="transition-transform group-hover:translate-x-0.5">→</span>
+            All Corrugated Boxes
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {POPULAR_BOX_SIZES.map((box) => {
             const whatsappHref = buildWhatsAppUrl(
               whatsappNumber,

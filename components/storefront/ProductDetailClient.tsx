@@ -116,16 +116,16 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   };
 
   return (
-    <div className="space-y-12">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+    <div className="space-y-8 sm:space-y-12">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 lg:gap-12 items-start">
         {/* Visual Image Gallery (Left) */}
-        <div className="space-y-4">
-          <div className="aspect-square w-full rounded-2xl border border-slate-200 bg-white p-0 m-0 flex items-center justify-center overflow-hidden shadow-xs relative">
+        <div className="space-y-3 sm:space-y-4">
+          <div className="aspect-square w-full rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 flex items-center justify-center overflow-hidden shadow-2xs relative">
             {activeImage ? (
               <img
                 src={activeImage}
                 alt={product.name}
-                className="w-full h-full object-cover block m-0 p-0"
+                className="w-full h-full object-contain block"
               />
             ) : (
               <div className="flex flex-col items-center justify-center text-slate-300">
@@ -147,13 +147,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   key={idx}
                   type="button"
                   onClick={() => setActiveImageIndex(idx)}
-                  className={`w-16 h-16 rounded-lg border p-0 m-0 bg-white overflow-hidden shrink-0 transition-[border-color,box-shadow] ${
+                  className={`w-16 h-16 rounded-lg border p-1 bg-white overflow-hidden shrink-0 transition-[border-color,box-shadow] ${
                     idx === activeImageIndex
                       ? "border-sky-600 ring-2 ring-sky-200"
                       : "border-slate-200 hover:border-slate-300"
                   }`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover block m-0 p-0" />
+                  <img src={img} alt="" className="w-full h-full object-contain block" />
                 </button>
               ))}
             </div>

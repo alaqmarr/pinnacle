@@ -49,6 +49,14 @@
     animation: drawerSlideIn 260ms var(--ease-drawer) both;
   }
 
+  .drawer-slide-left {
+    animation: drawerSlideLeft 260ms var(--ease-drawer) both;
+  }
+
+  .sheet-slide-up {
+    animation: sheetSlideUp 240ms var(--ease-drawer) both;
+  }
+
   .modal-enter {
     animation: modalEnter 180ms var(--ease-out) both;
   }
@@ -56,6 +64,23 @@
   .dropdown-enter {
     transform-origin: top right;
     animation: dropdownEnter 150ms var(--ease-out) both;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pb-safe {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .scroll-contain {
+    overscroll-behavior: contain;
   }
 
   .btn-tactile {
@@ -113,6 +138,28 @@
   }
 }
 
+@keyframes drawerSlideLeft {
+  from {
+    opacity: 0.9;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0.92;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes modalEnter {
   from {
     opacity: 0;
@@ -142,6 +189,8 @@
 
   .motion-enter,
   .drawer-slide-in,
+  .drawer-slide-left,
+  .sheet-slide-up,
   .modal-enter,
   .dropdown-enter {
     animation: reducedFade 160ms ease both;
@@ -168,6 +217,11 @@
   .backdrop-blur-sm {
     backdrop-filter: none;
     background-color: rgba(15, 23, 42, 0.88);
+  }
+
+  .backdrop-blur-md {
+    backdrop-filter: none;
+    background-color: #ffffff;
   }
 }
 
