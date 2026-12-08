@@ -244,7 +244,7 @@ export default function AdminSidebar({
         {/* Brand Header */}
         <div className="flex items-center justify-between h-16 px-6 border-b border-slate-800 bg-slate-950/40">
           <Link href="/admin" className="flex items-center space-x-3 group">
-            <div className={`w-9 h-9 rounded-lg bg-gradient-to-br ${isMarketing ? "from-purple-500 to-indigo-700" : "from-sky-500 to-blue-700"} flex items-center justify-center shadow-md`}>
+            <div className={`w-9 h-9 rounded-lg ${isMarketing ? "bg-[#B58A59]" : "bg-[#0F4288]"} flex items-center justify-center shadow-md`}>
               <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
@@ -253,7 +253,7 @@ export default function AdminSidebar({
               <span className="text-sm font-black tracking-wider text-white uppercase block leading-none">
                 PINNACLE
               </span>
-              <span className={`text-[10px] font-bold ${isMarketing ? "text-purple-400" : "text-sky-400"} tracking-widest block uppercase mt-0.5`}>
+              <span className={`text-[10px] font-bold ${isMarketing ? "text-[#DEBE96]" : "text-sky-300"} tracking-widest block uppercase mt-0.5`}>
                 {isMarketing ? "Marketing Portal" : "Admin Portal"}
               </span>
             </div>
@@ -297,7 +297,7 @@ export default function AdminSidebar({
                 {item.icon(isActive)}
                 <span>{item.label}</span>
                 {isActive && (
-                  <span className={`ml-auto w-1.5 h-4 ${isMarketing ? "bg-purple-500" : "bg-sky-500"} rounded-full`} />
+                  <span className={`ml-auto w-1.5 h-4 ${isMarketing ? "bg-[#B58A59]" : "bg-sky-500"} rounded-full`} />
                 )}
               </Link>
             );
