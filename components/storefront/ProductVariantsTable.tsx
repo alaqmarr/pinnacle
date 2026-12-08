@@ -6,6 +6,7 @@ import { formatUSD } from "@/lib/currency";
 import { useCart } from "@/context/CartContext";
 import { useSettings } from "@/context/SettingsContext";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { sanitizeCatalogText } from "@/lib/sanitize";
 
 export interface ProductVariantDTO {
   id: string;
@@ -31,6 +32,23 @@ interface ProductVariantsTableProps {
   onSelectVariant?: (variant: ProductVariantDTO) => void;
 }
 
+type SortDirection = "asc" | "desc";
+type SortColumn =
+  | "default"
+  | "sku"
+  | "legacySku"
+  | "style"
+  | "size"
+  | "price"
+  | `spec:${string}`;
+
+interface ParsedVariant extends ProductVariantDTO {
+  cleanSize: string;
+  cleanStyle: string;
+  cleanPriceUnit: string;
+  parsedSpecs: Record<string, string>;
+}
+
 function parseSpecs(raw?: string | null): Record<string, string> {
   if (!raw) return {};
   try {
@@ -38,8 +56,11 @@ function parseSpecs(raw?: string | null): Record<string, string> {
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       const clean: Record<string, string> = {};
       for (const [k, v] of Object.entries(parsed)) {
-        if (v !== undefined && v !== null && String(v).trim() !== "") {
-          clean[k] = String(v).trim();
+        if (v !== undefined && v !== null) {
+          const val = sanitizeCatalogText(String(v));
+          if (val !== "") {
+            clean[k] = val;
+          }
         }
       }
       return clean;
@@ -50,6 +71,65 @@ function parseSpecs(raw?: string | null): Record<string, string> {
   return {};
 }
 
+/**
+ * Extracts leading/embedded numbers (including decimals/fractions like 8.5)
+ * so dimension strings like `8 x 8 x 6"` sort before `10 x 4 x 4"` naturally.
+ */
+function extractNumericVector(value: string): number[] {
+  const matches = value.replace(/,/g, "").match(/\d+(?:\.\d+)?/g);
+  return matches ? matches.map(Number) : [];
+}
+
+function compareNatural(aVal: string, bVal: string): number {
+  const aNums = extractNumericVector(aVal);
+  const bNums = extractNumericVector(bVal);
+
+  if (aNums.length > 0 && bNums.length > 0) {
+    const len = Math.min(aNums.length, bNums.length);
+    for (let i = 0; i < len; i++) {
+      if (aNums[i] !== bNums[i]) {
+        return aNums[i] - bNums[i];
+      }
+    }
+    if (aNums.length !== bNums.length) {
+      return aNums.length - bNums.length;
+    }
+  }
+
+  return aVal.localeCompare(bVal, undefined, { numeric: true, sensitivity: "base" });
+}
+
+function buildPageRange(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: (number | "ellipsis")[] = [1];
+  if (current > 3) pages.push("ellipsis");
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  for (let p = start; p <= end; p++) {
+    pages.push(p);
+  }
+  if (current < total - 2) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
+}
+
+function SortIcon({ active, dir }: { active: boolean; dir: SortDirection }) {
+  if (!active) {
+    return (
+      <span className="ml-1 inline-block text-slate-400/70 text-[10px]" aria-hidden="true">
+        ↕
+      </span>
+    );
+  }
+  return (
+    <span className="ml-1 inline-block text-sky-300 text-[10px]" aria-hidden="true">
+      {dir === "asc" ? "↑" : "↓"}
+    </span>
+  );
+}
+
 export function ProductVariantsTable({
   product,
   variants,
@@ -58,14 +138,23 @@ export function ProductVariantsTable({
 }: ProductVariantsTableProps) {
   const { addToCart } = useCart();
   const { ecommerceMode, whatsappNumber } = useSettings();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [activeStyle, setActiveStyle] = useState<string>("ALL");
+  const [specFilters, setSpecFilters] = useState<Record<string, string>>({});
+  const [sortCol, setSortCol] = useState<SortColumn>("default");
+  const [sortDir, setSortDir] = useState<SortDirection>("asc");
+  const [pageSize, setPageSize] = useState<number>(() => (variants.length > 15 ? 15 : 0));
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [rowQtys, setRowQtys] = useState<Record<string, number>>({});
   const [addedRowId, setAddedRowId] = useState<string | null>(null);
 
-  const parsedVariants = useMemo(() => {
+  const parsedVariants: ParsedVariant[] = useMemo(() => {
     return variants.map((v) => ({
       ...v,
+      cleanSize: sanitizeCatalogText(v.size) || v.size,
+      cleanStyle: sanitizeCatalogText(v.style),
+      cleanPriceUnit: sanitizeCatalogText(v.priceUnit),
       parsedSpecs: parseSpecs(v.specs),
     }));
   }, [variants]);
@@ -78,8 +167,8 @@ export function ProductVariantsTable({
   const distinctStyles = useMemo(() => {
     const styles: string[] = [];
     for (const v of parsedVariants) {
-      if (v.style && !styles.includes(v.style)) {
-        styles.push(v.style);
+      if (v.cleanStyle && !styles.includes(v.cleanStyle)) {
+        styles.push(v.cleanStyle);
       }
     }
     return styles;
@@ -99,41 +188,167 @@ export function ProductVariantsTable({
     return cols;
   }, [parsedVariants]);
 
+  // Expose compact filter dropdowns for spec columns that have 2..12 distinct meaningful values
+  const filterableSpecColumns = useMemo(() => {
+    const result: { col: string; values: string[] }[] = [];
+    for (const col of specColumns) {
+      const vals = Array.from(
+        new Set(
+          parsedVariants
+            .map((v) => v.parsedSpecs[col])
+            .filter((val): val is string => Boolean(val && val !== "-" && val !== "—"))
+        )
+      );
+      if (vals.length >= 2 && vals.length <= 12) {
+        vals.sort(compareNatural);
+        result.push({ col, values: vals });
+      }
+      if (result.length >= 3) break;
+    }
+    return result;
+  }, [specColumns, parsedVariants]);
+
   const primaryPriceUnit = useMemo(() => {
-    const units = Array.from(new Set(parsedVariants.map((v) => v.priceUnit).filter(Boolean)));
+    const units = Array.from(
+      new Set(parsedVariants.map((v) => v.cleanPriceUnit).filter(Boolean))
+    );
     return units.length === 1 ? units[0]! : "Price";
   }, [parsedVariants]);
 
-  const filteredVariants = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return parsedVariants.filter((v) => {
-      if (activeStyle !== "ALL" && v.style !== activeStyle) return false;
-      if (!q) return true;
-      const haystack = [
-        v.sku,
-        v.legacySku || "",
-        v.size,
-        v.style || "",
-        ...Object.values(v.parsedSpecs),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
+  const filteredAndSortedVariants = useMemo(() => {
+    const tokens = searchTerm
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const filtered = parsedVariants.filter((v) => {
+      if (activeStyle !== "ALL" && v.cleanStyle !== activeStyle) return false;
+
+      for (const [col, selectedVal] of Object.entries(specFilters)) {
+        if (selectedVal && selectedVal !== "ALL" && v.parsedSpecs[col] !== selectedVal) {
+          return false;
+        }
+      }
+
+      if (tokens.length > 0) {
+        const haystack = [
+          v.sku,
+          v.legacySku || "",
+          v.cleanSize,
+          v.cleanStyle,
+          ...Object.values(v.parsedSpecs),
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        for (const token of tokens) {
+          if (!haystack.includes(token)) return false;
+        }
+      }
+
+      return true;
     });
-  }, [parsedVariants, activeStyle, searchTerm]);
+
+    if (sortCol === "default") {
+      return filtered;
+    }
+
+    const sorted = [...filtered].sort((a, b) => {
+      let cmp = 0;
+      if (sortCol === "sku") {
+        cmp = compareNatural(a.sku, b.sku);
+      } else if (sortCol === "legacySku") {
+        cmp = compareNatural(a.legacySku || "", b.legacySku || "");
+      } else if (sortCol === "style") {
+        cmp = a.cleanStyle.localeCompare(b.cleanStyle);
+      } else if (sortCol === "size") {
+        cmp = compareNatural(a.cleanSize, b.cleanSize);
+      } else if (sortCol === "price") {
+        // Keep quote-only items (0) at the bottom on ascending sort
+        const aVal = a.price > 0 ? a.price : Number.MAX_SAFE_INTEGER;
+        const bVal = b.price > 0 ? b.price : Number.MAX_SAFE_INTEGER;
+        if (sortDir === "desc") {
+          cmp = b.price - a.price;
+          return cmp;
+        }
+        cmp = aVal - bVal;
+        return cmp;
+      } else if (sortCol.startsWith("spec:")) {
+        const specKey = sortCol.slice(5);
+        cmp = compareNatural(a.parsedSpecs[specKey] || "", b.parsedSpecs[specKey] || "");
+      }
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+
+    return sorted;
+  }, [parsedVariants, activeStyle, specFilters, searchTerm, sortCol, sortDir]);
+
+  const effectivePageSize = pageSize === 0 ? filteredAndSortedVariants.length || 1 : pageSize;
+  const totalPages = Math.max(1, Math.ceil(filteredAndSortedVariants.length / effectivePageSize));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const visibleVariants = useMemo(() => {
+    if (pageSize === 0) return filteredAndSortedVariants;
+    const start = (safePage - 1) * pageSize;
+    return filteredAndSortedVariants.slice(start, start + pageSize);
+  }, [filteredAndSortedVariants, pageSize, safePage]);
+
+  const rangeStart = filteredAndSortedVariants.length === 0 ? 0 : (safePage - 1) * effectivePageSize + 1;
+  const rangeEnd = Math.min(safePage * effectivePageSize, filteredAndSortedVariants.length);
+
+  const hasActiveFilters =
+    searchTerm.trim() !== "" ||
+    activeStyle !== "ALL" ||
+    sortCol !== "default" ||
+    Object.values(specFilters).some((v) => Boolean(v && v !== "ALL"));
 
   if (!variants || variants.length === 0) {
     return null;
   }
 
-  const handleRowAdd = (e: React.MouseEvent, variant: ProductVariantDTO) => {
+  const toggleHeaderSort = (col: SortColumn) => {
+    setCurrentPage(1);
+    if (sortCol === col) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortCol(col);
+      setSortDir("asc");
+    }
+  };
+
+  const quickSortValue =
+    sortCol === "default" ? "default" : `${sortCol}:${sortDir}`;
+
+  const handleQuickSortChange = (val: string) => {
+    setCurrentPage(1);
+    if (val === "default") {
+      setSortCol("default");
+      setSortDir("asc");
+      return;
+    }
+    const [col, dir] = val.split(":");
+    setSortCol(col as SortColumn);
+    setSortDir((dir as SortDirection) || "asc");
+  };
+
+  const resetAllFilters = () => {
+    setSearchTerm("");
+    setActiveStyle("ALL");
+    setSpecFilters({});
+    setSortCol("default");
+    setSortDir("asc");
+    setCurrentPage(1);
+  };
+
+  const handleRowAdd = (e: React.MouseEvent, variant: ParsedVariant) => {
     e.stopPropagation();
     const qty = Math.max(1, rowQtys[variant.id] || 1);
     addToCart(
       {
         id: product.id,
         variantId: variant.id,
-        variantLabel: variant.size,
+        variantLabel: variant.cleanSize,
         name: product.name,
         slug: product.slug,
         price: variant.price,
@@ -151,91 +366,226 @@ export function ProductVariantsTable({
     }, 1800);
   };
 
+  const pageNumbers = buildPageRange(safePage, totalPages);
+
   return (
     <div
       id="variants-table"
       className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden"
     >
-      {/* Header & Controls */}
-      <div className="p-6 border-b border-slate-200 bg-slate-50/60 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* DataTable Header & Toolbar */}
+      <div className="p-5 sm:p-6 border-b border-slate-200 bg-slate-50/70 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="text-lg font-bold text-slate-900 uppercase tracking-wider">
                 Available Sizes &amp; Variants
               </h2>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200 tabular-nums">
                 {variants.length} {variants.length === 1 ? "Option" : "Options"}
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Click any row to inspect or add the exact stock code and size directly to your{" "}
-              {ecommerceMode ? "cart" : "quote"}.
+              Search in real time by dimensions, SKU, grade, or spec — click column headers to sort or any row to select.
             </p>
           </div>
 
-          {variants.length > 5 && (
-            <div className="relative w-full sm:w-72">
-              <input
-                type="search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Filter by size, SKU, or spec..."
-                className="w-full pl-8 pr-3 py-2 text-base sm:text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
-              />
-              <svg
-                className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          {variants.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Realtime Multi-Token Search */}
+              <div className="relative flex-1 sm:flex-none sm:w-72">
+                <input
+                  type="search"
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder='Search size, SKU, grade (e.g. "12x12" or "white")'
+                  aria-label="Search table rows"
+                  className="w-full pl-8 pr-7 py-2 text-base sm:text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
                 />
-              </svg>
+                <svg
+                  className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchTerm("");
+                      setCurrentPage(1);
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm font-bold leading-none px-1"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+
+              {/* Quick Sort Selector */}
+              <div className="flex items-center gap-1.5">
+                <label
+                  htmlFor="variant-quick-sort"
+                  className="text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap"
+                >
+                  Sort:
+                </label>
+                <select
+                  id="variant-quick-sort"
+                  value={quickSortValue}
+                  onChange={(e) => handleQuickSortChange(e.target.value)}
+                  className="px-2.5 py-2 text-base sm:text-xs font-medium bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                >
+                  <option value="default">Catalog Order</option>
+                  <option value="size:asc">Size: Small → Large</option>
+                  <option value="size:desc">Size: Large → Small</option>
+                  {ecommerceMode && (
+                    <>
+                      <option value="price:asc">Price: Low → High</option>
+                      <option value="price:desc">Price: High → Low</option>
+                    </>
+                  )}
+                  <option value="sku:asc">Stock Code: A → Z</option>
+                  <option value="sku:desc">Stock Code: Z → A</option>
+                </select>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Style / Grade Filter Pills */}
-        {distinctStyles.length >= 2 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">
-              Filter Type:
-            </span>
-            <button
-              type="button"
-              onClick={() => setActiveStyle("ALL")}
-              className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-colors ${
-                activeStyle === "ALL"
-                  ? "bg-slate-900 text-white"
-                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
-              }`}
-            >
-              All ({variants.length})
-            </button>
-            {distinctStyles.map((st) => {
-              const count = parsedVariants.filter((v) => v.style === st).length;
-              return (
+        {/* Filter Controls Row: Style Pills + Spec Attribute Dropdowns */}
+        {(distinctStyles.length >= 2 || filterableSpecColumns.length > 0) && (
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {distinctStyles.length >= 2 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-0.5">
+                  Style / Grade:
+                </span>
                 <button
-                  key={st}
                   type="button"
-                  onClick={() => setActiveStyle(st)}
+                  onClick={() => {
+                    setActiveStyle("ALL");
+                    setCurrentPage(1);
+                  }}
                   className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-colors ${
-                    activeStyle === st
+                    activeStyle === "ALL"
                       ? "bg-slate-900 text-white"
                       : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
                   }`}
                 >
-                  {st} ({count})
+                  All ({variants.length})
                 </button>
-              );
-            })}
+                {distinctStyles.map((st) => {
+                  const count = parsedVariants.filter((v) => v.cleanStyle === st).length;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => {
+                        setActiveStyle(st);
+                        setCurrentPage(1);
+                      }}
+                      className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                        activeStyle === st
+                          ? "bg-slate-900 text-white"
+                          : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      {st} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {filterableSpecColumns.map(({ col, values }) => (
+              <div key={col} className="flex items-center gap-1.5">
+                <label
+                  htmlFor={`spec-filter-${col}`}
+                  className="text-[11px] font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap"
+                >
+                  {col}:
+                </label>
+                <select
+                  id={`spec-filter-${col}`}
+                  value={specFilters[col] || "ALL"}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSpecFilters((prev) => ({ ...prev, [col]: val }));
+                    setCurrentPage(1);
+                  }}
+                  className="px-2 py-1 text-base sm:text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                >
+                  <option value="ALL">All</option>
+                  {values.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))}
           </div>
         )}
+
+        {/* Active Result Count & Page Size Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 text-xs text-slate-500">
+          <div className="flex items-center gap-3">
+            <span className="tabular-nums">
+              Showing{" "}
+              <strong className="text-slate-900">
+                {rangeStart}–{rangeEnd}
+              </strong>{" "}
+              of <strong className="text-slate-900">{filteredAndSortedVariants.length}</strong>{" "}
+              {filteredAndSortedVariants.length === 1 ? "option" : "options"}
+              {filteredAndSortedVariants.length !== variants.length && (
+                <span> (filtered from {variants.length})</span>
+              )}
+            </span>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="text-xs font-bold text-sky-600 hover:text-sky-700 underline"
+              >
+                Reset Filters
+              </button>
+            )}
+          </div>
+
+          {variants.length > 15 && (
+            <div className="flex items-center gap-1.5">
+              <label htmlFor="table-page-size" className="text-slate-500 font-medium">
+                Rows per page:
+              </label>
+              <select
+                id="table-page-size"
+                value={pageSize}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setCurrentPage(1);
+                }}
+                className="px-2 py-1 text-xs font-semibold bg-white border border-slate-300 rounded text-slate-800 focus:outline-none focus:ring-1 focus:ring-sky-500 tabular-nums"
+              >
+                <option value={15}>15</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+                <option value={0}>All ({variants.length})</option>
+              </select>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Responsive Matrix Table */}
@@ -243,22 +593,124 @@ export function ProductVariantsTable({
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="bg-slate-900 text-white uppercase tracking-wider text-[11px]">
-              <th className="py-3 px-4 font-bold whitespace-nowrap">Stock Code</th>
+              <th
+                className="py-3 px-4 font-bold whitespace-nowrap"
+                aria-sort={sortCol === "sku" ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleHeaderSort("sku")}
+                  className="inline-flex items-center font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer"
+                >
+                  Stock Code
+                  <SortIcon active={sortCol === "sku"} dir={sortDir} />
+                </button>
+              </th>
               {hasLegacySku && (
-                <th className="py-3 px-4 font-bold whitespace-nowrap">Legacy Code</th>
+                <th
+                  className="py-3 px-4 font-bold whitespace-nowrap"
+                  aria-sort={
+                    sortCol === "legacySku"
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleHeaderSort("legacySku")}
+                    className="inline-flex items-center font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer"
+                  >
+                    Legacy Code
+                    <SortIcon active={sortCol === "legacySku"} dir={sortDir} />
+                  </button>
+                </th>
               )}
               {hasStyle && (
-                <th className="py-3 px-4 font-bold whitespace-nowrap">Style / Grade</th>
-              )}
-              <th className="py-3 px-4 font-bold whitespace-nowrap">Size / Description</th>
-              {specColumns.map((col) => (
-                <th key={col} className="py-3 px-4 font-bold whitespace-nowrap">
-                  {col}
+                <th
+                  className="py-3 px-4 font-bold whitespace-nowrap"
+                  aria-sort={
+                    sortCol === "style"
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleHeaderSort("style")}
+                    className="inline-flex items-center font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer"
+                  >
+                    Style / Grade
+                    <SortIcon active={sortCol === "style"} dir={sortDir} />
+                  </button>
                 </th>
-              ))}
+              )}
+              <th
+                className="py-3 px-4 font-bold whitespace-nowrap"
+                aria-sort={
+                  sortCol === "size"
+                    ? sortDir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleHeaderSort("size")}
+                  className="inline-flex items-center font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer"
+                >
+                  Size / Description
+                  <SortIcon active={sortCol === "size"} dir={sortDir} />
+                </button>
+              </th>
+              {specColumns.map((col) => {
+                const specSortKey: SortColumn = `spec:${col}`;
+                return (
+                  <th
+                    key={col}
+                    className="py-3 px-4 font-bold whitespace-nowrap"
+                    aria-sort={
+                      sortCol === specSortKey
+                        ? sortDir === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : "none"
+                    }
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleHeaderSort(specSortKey)}
+                      className="inline-flex items-center font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer"
+                    >
+                      {col}
+                      <SortIcon active={sortCol === specSortKey} dir={sortDir} />
+                    </button>
+                  </th>
+                );
+              })}
               {ecommerceMode && (
-                <th className="py-3 px-4 font-bold whitespace-nowrap text-right">
-                  {primaryPriceUnit}
+                <th
+                  className="py-3 px-4 font-bold whitespace-nowrap text-right"
+                  aria-sort={
+                    sortCol === "price"
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleHeaderSort("price")}
+                    className="inline-flex items-center justify-end font-bold uppercase tracking-wider hover:text-sky-300 transition-colors cursor-pointer ml-auto"
+                  >
+                    {primaryPriceUnit}
+                    <SortIcon active={sortCol === "price"} dir={sortDir} />
+                  </button>
                 </th>
               )}
               <th className="py-3 px-4 font-bold whitespace-nowrap text-right">
@@ -268,7 +720,7 @@ export function ProductVariantsTable({
           </thead>
 
           <tbody className="divide-y divide-slate-200">
-            {filteredVariants.length === 0 ? (
+            {visibleVariants.length === 0 ? (
               <tr>
                 <td
                   colSpan={
@@ -278,15 +730,23 @@ export function ProductVariantsTable({
                     specColumns.length +
                     (ecommerceMode ? 1 : 0)
                   }
-                  className="py-8 text-center text-slate-500"
+                  className="py-10 text-center text-slate-500 space-y-2"
                 >
-                  No matching variants found. Try clearing your filter.
+                  <p className="font-semibold text-slate-700">
+                    No matching options found.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="text-xs font-bold text-sky-600 hover:text-sky-700 underline"
+                  >
+                    Reset search and filters
+                  </button>
                 </td>
               </tr>
             ) : (
-              filteredVariants.map((variant, idx) => {
+              visibleVariants.map((variant, idx) => {
                 const isSelected = variant.id === selectedVariantId;
-                const isQuoteOnly = !ecommerceMode || variant.price <= 0;
                 const isJustAdded = addedRowId === variant.id;
                 const qty = rowQtys[variant.id] || 1;
 
@@ -322,18 +782,18 @@ export function ProductVariantsTable({
 
                     {hasStyle && (
                       <td className="py-3 px-4 text-slate-700 font-medium whitespace-nowrap">
-                        {variant.style || "—"}
+                        {variant.cleanStyle || "—"}
                       </td>
                     )}
 
-                    <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">
-                      {variant.size}
+                    <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap tabular-nums">
+                      {variant.cleanSize}
                     </td>
 
                     {specColumns.map((col) => (
                       <td
                         key={col}
-                        className="py-3 px-4 text-slate-600 whitespace-nowrap font-mono text-[11px]"
+                        className="py-3 px-4 text-slate-600 whitespace-nowrap font-mono text-[11px] tabular-nums"
                       >
                         {variant.parsedSpecs[col] || "—"}
                       </td>
@@ -346,12 +806,11 @@ export function ProductVariantsTable({
                             <span className="font-extrabold text-slate-900 font-mono text-sm tabular-nums">
                               {formatUSD(variant.price)}
                             </span>
-                            {variant.priceUnit &&
-                              primaryPriceUnit === "Price" && (
-                                <span className="block text-[10px] text-slate-400">
-                                  {variant.priceUnit}
-                                </span>
-                              )}
+                            {variant.cleanPriceUnit && primaryPriceUnit === "Price" && (
+                              <span className="block text-[10px] text-slate-400">
+                                {variant.cleanPriceUnit}
+                              </span>
+                            )}
                           </div>
                         ) : (
                           <span className="inline-block px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold uppercase">
@@ -379,7 +838,7 @@ export function ProductVariantsTable({
                               }))
                             }
                             aria-label={`Quantity for ${variant.sku}`}
-                            className="w-14 px-2 py-1 text-center text-xs font-mono border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                            className="w-14 px-2 py-1 text-center text-xs font-mono border border-slate-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-sky-500 tabular-nums"
                           />
                           <button
                             type="button"
@@ -409,7 +868,7 @@ export function ProductVariantsTable({
                           <a
                             href={buildWhatsAppUrl(
                               whatsappNumber,
-                              `${product.name} (${variant.size})`,
+                              `${product.name} (${variant.cleanSize})`,
                               variant.sku,
                               typeof window !== "undefined" ? window.location.href : undefined,
                               qty
@@ -424,7 +883,7 @@ export function ProductVariantsTable({
                       ) : (
                         <Link
                           href={`/contact?subject=${encodeURIComponent(
-                            `Quote Inquiry: ${product.name} (${variant.sku} - ${variant.size})`
+                            `Quote Inquiry: ${product.name} (${variant.sku} - ${variant.cleanSize})`
                           )}`}
                           className="inline-block px-3 py-1.5 rounded font-bold text-xs bg-amber-600 hover:bg-amber-700 text-white transition-colors"
                         >
@@ -439,6 +898,58 @@ export function ProductVariantsTable({
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Footer */}
+      {pageSize > 0 && totalPages > 1 && (
+        <div className="px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs text-slate-500 tabular-nums">
+            Page <strong className="text-slate-900">{safePage}</strong> of{" "}
+            <strong className="text-slate-900">{totalPages}</strong>
+          </p>
+
+          <nav aria-label="Variants Table Pagination" className="flex flex-wrap items-center gap-1">
+            <button
+              type="button"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="px-2.5 py-1.5 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              ← Prev
+            </button>
+
+            {pageNumbers.map((item, idx) =>
+              item === "ellipsis" ? (
+                <span key={`e-${idx}`} className="px-2 text-xs text-slate-400">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setCurrentPage(item)}
+                  aria-current={item === safePage ? "page" : undefined}
+                  className={`min-w-[32px] px-2.5 py-1.5 rounded border text-xs font-bold tabular-nums transition-colors ${
+                    item === safePage
+                      ? "bg-slate-900 border-slate-900 text-white"
+                      : "bg-white border-slate-300 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  {item}
+                </button>
+              )
+            )}
+
+            <button
+              type="button"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="px-2.5 py-1.5 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Next →
+            </button>
+          </nav>
+        </div>
+      )}
     </div>
   );
 }

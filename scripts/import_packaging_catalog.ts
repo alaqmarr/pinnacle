@@ -13,6 +13,7 @@
 import fs from "fs";
 import path from "path";
 import { prisma } from "../lib/prisma";
+import { hasScrapedArtifacts, sanitizeCatalogText } from "../lib/sanitize";
 
 interface CatalogVariantSeed {
   sku: string;
@@ -192,20 +193,61 @@ async function main() {
       where: {
         OR: [{ slug: prod.slug }, { sku: resolvedSku }],
       },
+      include: { variants: true },
     });
 
     if (existing) {
       if (!forceResync) {
-        if (existing.inventory <= 0 && resolvedInventory > 0) {
+        const needsInventoryFix = existing.inventory <= 0 && resolvedInventory > 0;
+        const needsDescClean = hasScrapedArtifacts(existing.description);
+        const needsNameClean = hasScrapedArtifacts(existing.name);
+        const dirtyVariants = existing.variants.filter(
+          (v) =>
+            hasScrapedArtifacts(v.size) ||
+            hasScrapedArtifacts(v.style) ||
+            hasScrapedArtifacts(v.specs)
+        );
+        const zeroVariantsCount = existing.variants.filter((v) => v.inventory <= 0).length;
+
+        if (
+          needsInventoryFix ||
+          needsDescClean ||
+          needsNameClean ||
+          dirtyVariants.length > 0 ||
+          zeroVariantsCount > 0
+        ) {
           await prisma.$transaction(async (tx) => {
-            await tx.product.update({
-              where: { id: existing.id },
-              data: { inventory: resolvedInventory },
-            });
-            await tx.productVariant.updateMany({
-              where: { productId: existing.id, inventory: { lte: 0 } },
-              data: { inventory: 100 },
-            });
+            if (needsInventoryFix || needsDescClean || needsNameClean) {
+              await tx.product.update({
+                where: { id: existing.id },
+                data: {
+                  ...(needsInventoryFix ? { inventory: resolvedInventory } : {}),
+                  ...(needsDescClean ? { description: prod.description } : {}),
+                  ...(needsNameClean ? { name: prod.name } : {}),
+                },
+              });
+            }
+            if (zeroVariantsCount > 0) {
+              await tx.productVariant.updateMany({
+                where: { productId: existing.id, inventory: { lte: 0 } },
+                data: { inventory: 100 },
+              });
+            }
+            for (const dv of dirtyVariants) {
+              const seedMatch = variantRows.find((r) => r.sku === dv.sku);
+              await tx.productVariant.update({
+                where: { id: dv.id },
+                data: {
+                  size: seedMatch?.size || sanitizeCatalogText(dv.size),
+                  style: seedMatch
+                    ? seedMatch.style
+                    : dv.style
+                      ? sanitizeCatalogText(dv.style) || null
+                      : null,
+                  specs: seedMatch?.specs || sanitizeCatalogText(dv.specs),
+                },
+              });
+            }
           });
           updatedProducts++;
         }

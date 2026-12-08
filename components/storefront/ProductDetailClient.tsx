@@ -9,6 +9,7 @@ import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { useCart } from "@/context/CartContext";
 import { useSettings } from "@/context/SettingsContext";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { sanitizeCatalogText } from "@/lib/sanitize";
 import {
   ProductVariantsTable,
   ProductVariantDTO,
@@ -233,17 +234,21 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 onChange={(e) => setSelectedVariantId(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm font-medium border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
               >
-                {variants.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.sku} — {v.size}
-                    {v.style ? ` (${v.style})` : ""}
-                    {ecommerceMode
-                      ? v.price > 0
-                        ? ` — ${formatUSD(v.price)}`
-                        : " — Call for Quote"
-                      : ""}
-                  </option>
-                ))}
+                {variants.map((v) => {
+                  const cleanSize = sanitizeCatalogText(v.size) || v.size;
+                  const cleanStyle = sanitizeCatalogText(v.style);
+                  return (
+                    <option key={v.id} value={v.id}>
+                      {v.sku} — {cleanSize}
+                      {cleanStyle ? ` (${cleanStyle})` : ""}
+                      {ecommerceMode
+                        ? v.price > 0
+                          ? ` — ${formatUSD(v.price)}`
+                          : " — Call for Quote"
+                        : ""}
+                    </option>
+                  );
+                })}
               </select>
             </div>
           )}
@@ -268,13 +273,13 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           </div>
 
           {/* Description */}
-          {product.description && (
+          {product.description && sanitizeCatalogText(product.description) && (
             <div className="border-t border-slate-100 pt-4">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                 Item Overview &amp; Specs
               </h2>
               <div className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-                {product.description}
+                {sanitizeCatalogText(product.description)}
               </div>
             </div>
           )}
