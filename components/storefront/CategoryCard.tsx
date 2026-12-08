@@ -20,8 +20,8 @@ export function CategoryCard({ category }: CategoryCardProps) {
 
   return (
     <Link
-      href={`/categories/${category.id}`}
-      className="group relative flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-all duration-200 hover:shadow-md hover:border-slate-300 overflow-hidden"
+      href={`/categories/${category.slug || category.id}`}
+      className="card-interactive group relative flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-xs hover:shadow-md hover:border-slate-300 overflow-hidden min-w-0"
     >
       <div className="flex items-start justify-between mb-4">
         <div className="w-12 h-12 rounded-lg bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-600 transition-colors group-hover:bg-sky-600 group-hover:text-white">

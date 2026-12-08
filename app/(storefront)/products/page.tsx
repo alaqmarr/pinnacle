@@ -7,17 +7,6 @@ import { ProductCard } from "@/components/storefront/ProductCard";
 import { EmptyState } from "@/components/storefront/EmptyState";
 import { Button } from "@/components/ui/Button";
 
-export const metadata: Metadata = {
-  title: "Commercial Products Catalog | Pinnacle Distributing",
-  description:
-    "Browse our complete wholesale catalog of corrugated boxes, stretch wrap, water-activated tape, industrial degreasers, sanitizers, and facility janitorial supplies.",
-  openGraph: {
-    title: "Commercial Products Catalog | Pinnacle Distributing",
-    description:
-      "Direct mill & factory wholesale packaging and janitorial supplies. Same-day regional freight dispatch.",
-  },
-};
-
 export const dynamic = "force-dynamic";
 
 interface ProductsPageProps {
@@ -27,6 +16,30 @@ interface ProductsPageProps {
     sort?: string;
     inStock?: string;
   }>;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: ProductsPageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const hasFilters = Boolean(
+    params.search || params.category || params.sort || params.inStock
+  );
+
+  return {
+    title: "Commercial Products Catalog",
+    description:
+      "Browse our complete wholesale catalog of corrugated boxes, stretch wrap, water-activated tape, industrial degreasers, sanitizers, and facility janitorial supplies.",
+    alternates: {
+      canonical: "/products",
+    },
+    ...(hasFilters ? { robots: { index: false, follow: true } } : {}),
+    openGraph: {
+      title: "Commercial Products Catalog | Pinnacle Distributing",
+      description:
+        "Direct mill & factory wholesale packaging and janitorial supplies. Same-day regional freight dispatch.",
+    },
+  };
 }
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
@@ -129,7 +142,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const isCatalogCompletelyEmpty = totalProductsCount === 0;
 
   return (
-    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 w-full">
+    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto w-full">
       {/* Breadcrumbs */}
       <nav className="flex items-center space-x-2 text-xs text-slate-500 mb-6">
         <Link href="/" className="hover:text-slate-900 transition-colors">

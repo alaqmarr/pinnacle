@@ -57,7 +57,7 @@ export function Modal({
       {/* Modal Dialog container */}
       <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
         <div
-          className={`relative transform overflow-hidden rounded-xl bg-white text-left shadow-2xl transition-all sm:my-8 w-full border border-slate-200 ${maxWidthClasses[maxWidth]}`}
+          className={`modal-enter relative transform overflow-hidden rounded-xl bg-white text-left shadow-2xl sm:my-8 w-full border border-slate-200 ${maxWidthClasses[maxWidth]}`}
           role="dialog"
           aria-modal="true"
         >

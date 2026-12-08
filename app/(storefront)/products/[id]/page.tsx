@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { formatUSD } from "@/lib/currency";
 import { ProductDetailClient } from "@/components/storefront/ProductDetailClient";
 import { ProductCard } from "@/components/storefront/ProductCard";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbJsonLd, buildProductJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600; // 1-hour ISR revalidation
 
@@ -40,7 +42,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
   if (!product) {
     return {
-      title: "Product Not Found | Pinnacle Distributing",
+      title: "Product Not Found",
       description: "The requested product could not be located in our inventory.",
     };
   }
@@ -50,11 +52,16 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     where: { id: "singleton" },
   });
   const ecommerceMode = globalSettings?.ecommerceMode !== false;
+  const minPricedVariant = (product.variants || [])
+    .map((v) => v.price)
+    .filter((p) => p > 0)
+    .sort((a, b) => a - b)[0];
+  const effectiveMetaPrice = minPricedVariant || product.price;
   const description =
     product.description ||
-    (ecommerceMode
-      ? `Order ${product.name} online from Pinnacle Distributing. Commercial B2B wholesale pricing at ${formatUSD(product.price)}. Fast regional freight.`
-      : `Inquire about ${product.name} from Pinnacle Distributing. Commercial B2B wholesale catalog. Request a quote or WhatsApp inquiry.`);
+    (ecommerceMode && effectiveMetaPrice > 0
+      ? `Order ${product.name} online from Pinnacle Distributing. Wholesale industrial pricing starting at ${formatUSD(effectiveMetaPrice)}. Fast regional freight dispatch.`
+      : `Inquire about ${product.name} from Pinnacle Distributing. Commercial B2B wholesale catalog. Request a custom quote or pallet pricing.`);
 
   let parsedImage: string | undefined = undefined;
   if (product.images) {
@@ -69,8 +76,11 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   }
 
   return {
-    title,
+    title: product.name,
     description,
+    alternates: {
+      canonical: `/products/${product.slug || product.id}`,
+    },
     openGraph: {
       title,
       description,
@@ -131,8 +141,31 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     });
   }
 
+  const ecommerceMode = globalSettings?.ecommerceMode !== false;
+  const breadcrumbItems = [
+    { name: "Home", path: "/" },
+    { name: "Products", path: "/products" },
+    ...(product.category
+      ? [
+          {
+            name: product.category.name,
+            path: `/categories/${product.category.slug || product.category.id}`,
+          },
+        ]
+      : []),
+    { name: product.name, path: `/products/${product.slug || product.id}` },
+  ];
+
+  const pricedVariants = (product.variants || []).filter((v) => v.price > 0);
+  const displayMinPrice =
+    pricedVariants.length > 0
+      ? Math.min(...pricedVariants.map((v) => v.price))
+      : product.price;
+
   return (
-    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 w-full space-y-16">
+    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto w-full space-y-16">
+      <JsonLd data={buildProductJsonLd(product, ecommerceMode)} />
+      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbItems)} />
       {/* Breadcrumbs */}
       <nav className="flex items-center space-x-2 text-xs text-slate-500">
         <Link href="/" className="hover:text-slate-900 transition-colors">
@@ -200,10 +233,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </div>
           <div className="flex justify-between py-2 border-b border-slate-100">
             <span className="font-medium text-slate-500">Pricing Basis:</span>
-            <span className="font-bold text-slate-900">
-              {globalSettings?.ecommerceMode !== false
-                ? `Strict USD (${formatUSD(product.price)} / unit)`
-                : "Commercial Quote on Request"}
+            <span className="font-bold text-slate-900 tabular-nums">
+              {!ecommerceMode || displayMinPrice <= 0
+                ? "Custom Commercial Quote"
+                : pricedVariants.length > 1
+                  ? `From ${formatUSD(displayMinPrice)} USD`
+                  : `Strict USD (${formatUSD(displayMinPrice)} / unit)`}
             </span>
           </div>
         </div>

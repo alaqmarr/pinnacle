@@ -2,11 +2,16 @@ import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
 import { getGlobalSettings, getPublicSettings } from "@/lib/settings";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "About Us | Pinnacle Distributing",
+  title: "About Us",
   description:
     "Learn how Pinnacle Distributing supplies commercial packaging materials, corrugated cartons, pallet film, and facility janitorial products to warehouses and businesses.",
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 export const dynamic = "force-dynamic";
@@ -16,7 +21,13 @@ export default async function AboutPage() {
   const settings = getPublicSettings(rawSettings);
 
   return (
-    <div className="w-full py-10 px-4 sm:px-6 lg:px-10 xl:px-12 space-y-14">
+    <div className="w-full py-10 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto space-y-14">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "About Us", path: "/about" },
+        ])}
+      />
       {/* Breadcrumbs */}
       <nav className="flex items-center space-x-2 text-xs text-slate-500">
         <Link href="/" className="hover:text-slate-900 transition-colors">

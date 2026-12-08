@@ -34,8 +34,18 @@ export function Navbar({
         setUserMenuOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setUserMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -75,45 +85,47 @@ export function Navbar({
   return (
     <div className="w-full flex flex-col font-sans border-b border-gray-200 bg-white">
       {/* Top Utility Strip */}
-      <div className="hidden md:flex justify-between items-center py-2 px-4 sm:px-6 lg:px-10 xl:px-12 bg-gray-50 text-xs font-medium text-gray-500 border-b border-gray-200 w-full">
-        <div>{companyName} — Commercial Packaging &amp; Janitorial Supply Partner</div>
-        <div className="flex items-center space-x-6">
-          <Link href="/products" className="hover:text-gray-900 transition-colors">
-            Catalog
-          </Link>
-          <Link href="/about" className="hover:text-gray-900 transition-colors">
-            About Us
-          </Link>
-          <Link href="/contact" className="hover:text-gray-900 transition-colors">
-            Request a Quote
-          </Link>
-          <Link
-            href={session ? "/account" : "/login?callbackUrl=/account"}
-            className="hover:text-gray-900 transition-colors"
-          >
-            Order History
-          </Link>
-          <span className="text-gray-300">|</span>
-          <a
-            href={`tel:${phone.replace(/[^0-9+]/g, "")}`}
-            className="flex items-center text-gray-900 font-bold hover:text-[#d4af37] transition-colors"
-          >
-            <svg className="w-3.5 h-3.5 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.036 11.036 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-            </svg>
-            {phone}
-          </a>
+      <div className="hidden md:block bg-gray-50 border-b border-gray-200 w-full">
+        <div className="max-w-[1440px] mx-auto flex justify-between items-center py-2 px-4 sm:px-6 lg:px-10 xl:px-12 text-xs font-medium text-gray-500">
+          <div>{companyName} — Commercial Packaging &amp; Janitorial Supply Partner</div>
+          <div className="flex items-center space-x-6">
+            <Link href="/products" className="hover:text-gray-900 transition-colors">
+              Catalog
+            </Link>
+            <Link href="/about" className="hover:text-gray-900 transition-colors">
+              About Us
+            </Link>
+            <Link href="/contact" className="hover:text-gray-900 transition-colors">
+              Request a Quote
+            </Link>
+            <Link
+              href={session ? "/account" : "/login?callbackUrl=/account"}
+              className="hover:text-gray-900 transition-colors"
+            >
+              Order History
+            </Link>
+            <span className="text-gray-300">|</span>
+            <a
+              href={`tel:${phone.replace(/[^0-9+]/g, "")}`}
+              className="flex items-center text-gray-900 font-bold hover:text-[#d4af37] transition-colors tabular-nums"
+            >
+              <svg className="w-3.5 h-3.5 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.036 11.036 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+              </svg>
+              {phone}
+            </a>
+          </div>
         </div>
       </div>
 
       {/* Main Header Area */}
-      <header className="w-full bg-white py-4 sm:py-5 px-4 sm:px-6 lg:px-10 xl:px-12 flex flex-wrap lg:flex-nowrap items-center justify-between gap-4 lg:gap-8">
+      <header className="w-full max-w-[1440px] mx-auto bg-white py-4 sm:py-5 px-4 sm:px-6 lg:px-10 xl:px-12 flex flex-wrap lg:flex-nowrap items-center justify-between gap-4 lg:gap-8">
         <div className="flex items-center gap-3">
           {/* Mobile Hamburger Button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden p-2 -ml-2 rounded-lg text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-800"
+            className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center -ml-2 rounded-lg text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-800"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -147,7 +159,7 @@ export function Navbar({
           <form
             action="/products"
             onSubmit={handleSearch}
-            className="flex items-center w-full border border-gray-300 rounded-lg overflow-hidden bg-white focus-within:ring-1 focus-within:ring-[#1e293b] focus-within:border-[#1e293b] transition-all"
+            className="flex items-center w-full border border-gray-300 rounded-lg overflow-hidden bg-white focus-within:ring-1 focus-within:ring-[#1e293b] focus-within:border-[#1e293b] transition-[border-color,box-shadow]"
           >
             <input
               type="search"
@@ -155,7 +167,7 @@ export function Navbar({
               placeholder="Search products, SKUs, categories..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1 px-4 py-2.5 text-sm text-gray-900 focus:outline-none"
+              className="flex-1 px-4 py-2.5 text-base sm:text-sm text-gray-900 focus:outline-none"
             />
             <button
               type="submit"
@@ -201,7 +213,7 @@ export function Navbar({
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50">
+                <div className="dropdown-enter absolute right-0 top-full mt-2 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50">
                   <div className="px-4 py-2.5 border-b border-slate-100">
                     <p className="text-sm font-bold text-slate-900 truncate">
                       {session.user?.name || "Wholesale User"}
@@ -327,7 +339,8 @@ export function Navbar({
       </header>
 
       {/* Dark Slate Navigation Strip */}
-      <nav className="w-full bg-[#1e293b] text-white flex items-center px-4 sm:px-6 lg:px-10 xl:px-12 justify-between">
+      <nav aria-label="Main Navigation" className="w-full bg-[#1e293b] text-white">
+        <div className="max-w-[1440px] mx-auto flex items-center px-4 sm:px-6 lg:px-10 xl:px-12 justify-between">
         <div className="flex items-center overflow-x-auto no-scrollbar">
           <Link
             href="/categories"
@@ -372,10 +385,11 @@ export function Navbar({
 
         <Link
           href="/contact"
-          className="bg-[#d4af37] hover:bg-[#b8952f] text-[#1e293b] font-bold text-xs sm:text-sm py-3.5 px-5 sm:px-8 transition-colors shrink-0"
+          className="btn-tactile bg-[#d4af37] hover:bg-[#b8952f] text-[#1e293b] font-bold text-xs sm:text-sm py-3.5 px-5 sm:px-8 shrink-0"
         >
           Request a Quote
         </Link>
+        </div>
       </nav>
 
       {/* Mobile Navigation Drawer */}

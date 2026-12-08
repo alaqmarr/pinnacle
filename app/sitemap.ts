@@ -1,12 +1,12 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
+import { getSiteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const baseUrl = getSiteUrl();
 
-  // Static storefront routes
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
@@ -38,22 +38,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.7,
     },
-    {
-      url: `${baseUrl}/cart`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
   ];
 
-  // Dynamic category routes
   let categoryRoutes: MetadataRoute.Sitemap = [];
   try {
     const categories = await prisma.category.findMany({
       select: { id: true, slug: true, updatedAt: true },
     });
     categoryRoutes = categories.map((cat) => ({
-      url: `${baseUrl}/categories/${cat.id}`,
+      url: `${baseUrl}/categories/${cat.slug || cat.id}`,
       lastModified: cat.updatedAt,
       changeFrequency: "weekly",
       priority: 0.8,
@@ -62,14 +55,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.warn("[Sitemap] Error querying categories:", err);
   }
 
-  // Dynamic product routes
   let productRoutes: MetadataRoute.Sitemap = [];
   try {
     const products = await prisma.product.findMany({
       select: { id: true, slug: true, updatedAt: true },
     });
     productRoutes = products.map((prod) => ({
-      url: `${baseUrl}/products/${prod.id}`,
+      url: `${baseUrl}/products/${prod.slug || prod.id}`,
       lastModified: prod.updatedAt,
       changeFrequency: "daily",
       priority: 0.9,

@@ -70,7 +70,7 @@ export function ConfirmDeleteDialog({
       />
       <div className="flex min-h-full items-center justify-center p-4">
         <div
-          className="relative bg-white rounded-xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 text-left"
+          className="modal-enter relative bg-white rounded-xl shadow-2xl border border-slate-200 max-w-lg w-full p-6 text-left"
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-delete-title"
@@ -112,7 +112,7 @@ export function ConfirmDeleteDialog({
           </p>
 
           {items.length > 0 && (
-            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 max-h-40 overflow-y-auto">
+            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 max-h-40 overflow-y-auto overscroll-contain">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
                 Selected Items ({items.length})
               </p>

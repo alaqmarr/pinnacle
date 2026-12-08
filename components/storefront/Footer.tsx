@@ -12,34 +12,34 @@ export function Footer({ settings }: { settings?: any }) {
     <footer className="w-full relative mt-16">
       {/* 4-column value strip */}
       <div className="bg-[#FAFAFA] border-y border-slate-200 w-full">
-        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-10">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
             <div className="flex flex-col items-center text-center">
               <svg className="w-8 h-8 text-sky-700 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
-              <h4 className="font-bold text-slate-900 text-sm">Commercial Grade</h4>
+              <h3 className="font-bold text-slate-900 text-sm">Commercial Grade</h3>
               <p className="text-xs text-slate-500 mt-1">Industrial packaging &amp; janitorial supplies</p>
             </div>
             <div className="flex flex-col items-center text-center">
               <svg className="w-8 h-8 text-sky-700 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <h4 className="font-bold text-slate-900 text-sm">Regional Freight Dispatch</h4>
+              <h3 className="font-bold text-slate-900 text-sm">Regional Freight Dispatch</h3>
               <p className="text-xs text-slate-500 mt-1">Reliable LTL pallet &amp; ground fulfillment</p>
             </div>
             <div className="flex flex-col items-center text-center">
               <svg className="w-8 h-8 text-sky-700 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
-              <h4 className="font-bold text-slate-900 text-sm">Wholesale Volume Pricing</h4>
+              <h3 className="font-bold text-slate-900 text-sm">Wholesale Volume Pricing</h3>
               <p className="text-xs text-slate-500 mt-1">Competitive case &amp; pallet rates</p>
             </div>
             <div className="flex flex-col items-center text-center">
               <svg className="w-8 h-8 text-sky-700 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
-              <h4 className="font-bold text-slate-900 text-sm">Dedicated Account Support</h4>
+              <h3 className="font-bold text-slate-900 text-sm">Dedicated Account Support</h3>
               <p className="text-xs text-slate-500 mt-1">Direct commercial sourcing specialists</p>
             </div>
           </div>
@@ -47,13 +47,8 @@ export function Footer({ settings }: { settings?: any }) {
       </div>
 
       {/* Main Dark Navy Body */}
-      <div className="bg-[#0B1E36] text-white pt-16 pb-8 relative overflow-hidden w-full">
-        {/* Decorative Watermark */}
-        <div className="absolute right-[-2%] bottom-[-10%] opacity-5 text-[140px] font-black uppercase tracking-tighter leading-none transform -rotate-12 pointer-events-none select-none">
-          Pack<br />Supply<br />Succeed
-        </div>
-
-        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 relative z-10">
+      <div className="bg-[#0B1E36] text-white pt-14 pb-8 relative overflow-hidden w-full">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-10">
             {/* Column 1: Brand & About */}
             <div className="space-y-5">

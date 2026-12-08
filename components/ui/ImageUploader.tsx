@@ -16,6 +16,7 @@ export function ImageUploader({ onUploadSuccess, currentImage }: ImageUploaderPr
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles && acceptedFiles.length > 0) {
@@ -74,6 +75,7 @@ export function ImageUploader({ onUploadSuccess, currentImage }: ImageUploaderPr
 
     try {
       setIsUploading(true);
+      setUploadError(null);
       const croppedBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
       const file = new File([croppedBlob], "cropped-image.jpg", { type: "image/jpeg" });
 
@@ -92,10 +94,11 @@ export function ImageUploader({ onUploadSuccess, currentImage }: ImageUploaderPr
       }
 
       const { publicUrl } = await res.json();
+      setImageSrc(null);
       onUploadSuccess(publicUrl);
     } catch (err) {
       console.error("Upload error:", err);
-      alert("Error uploading image. Please check your R2 configuration.");
+      setUploadError("Error uploading image. Please check your R2 or local upload configuration.");
     } finally {
       setIsUploading(false);
     }
@@ -103,6 +106,18 @@ export function ImageUploader({ onUploadSuccess, currentImage }: ImageUploaderPr
 
   return (
     <div className="w-full space-y-4">
+      {uploadError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 flex items-center justify-between">
+          <span>{uploadError}</span>
+          <button
+            type="button"
+            onClick={() => setUploadError(null)}
+            className="font-semibold hover:text-red-900"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       {imageSrc ? (
         <div className="space-y-4">
           <div className="relative w-full h-64 bg-slate-100 rounded-lg overflow-hidden border border-slate-300">

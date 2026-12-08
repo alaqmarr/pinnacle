@@ -4,11 +4,16 @@ import { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { CategoryCard } from "@/components/storefront/CategoryCard";
 import { EmptyState } from "@/components/storefront/EmptyState";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Product Categories | Pinnacle Distributing",
+  title: "Product Categories",
   description:
     "Explore our complete inventory of industrial packaging materials, corrugated shipping boxes, stretch films, strapping, degreasers, and commercial sanitizers.",
+  alternates: {
+    canonical: "/categories",
+  },
   openGraph: {
     title: "Product Categories | Pinnacle Distributing",
     description:
@@ -34,7 +39,13 @@ export default async function CategoriesPage() {
   }
 
   return (
-    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 w-full">
+    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto w-full">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Categories", path: "/categories" },
+        ])}
+      />
       {/* Breadcrumbs */}
       <nav className="flex items-center space-x-2 text-xs text-slate-500 mb-6">
         <Link href="/" className="hover:text-slate-900 transition-colors">

@@ -363,7 +363,7 @@ function PayPalReviewForm({
               type="button"
               disabled={isSubmitting || isRedirecting}
               onClick={handleDirectPayPal}
-              className="w-full flex items-center justify-center gap-3 py-3.5 px-6 rounded-xl font-bold text-base text-[#003087] bg-[#FFC439] hover:bg-[#F2BA36] shadow-sm active:scale-[0.99] transition-all duration-150 disabled:opacity-60 cursor-pointer border border-[#E0AC30]"
+              className="btn-tactile w-full flex items-center justify-center gap-3 py-3.5 px-6 rounded-xl font-bold text-base text-[#003087] bg-[#FFC439] hover:bg-[#F2BA36] shadow-sm disabled:opacity-60 cursor-pointer border border-[#E0AC30]"
             >
               {isRedirecting ? (
                 <>
@@ -798,7 +798,7 @@ export function CheckoutClient({
             </div>
               <div className="space-y-3">
                 {effectiveFreightMethods.map((method: any) => (
-                  <label key={method.id} className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-all ${shippingMethod === method.id ? "border-sky-600 bg-sky-50/50 ring-2 ring-sky-200" : "border-slate-200 hover:border-slate-300"}`}>
+                  <label key={method.id} className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-[border-color,box-shadow,background-color] ${shippingMethod === method.id ? "border-sky-600 bg-sky-50/50 ring-2 ring-sky-200" : "border-slate-200 hover:border-slate-300"}`}>
                     <div className="flex items-center gap-4">
                       <input type="radio" name="shipping" value={method.id} checked={shippingMethod === method.id} onChange={() => setShippingMethod(method.id)} className="text-sky-600 focus:ring-sky-500" />
                       <div>
@@ -829,7 +829,7 @@ export function CheckoutClient({
               <h2 className="text-lg font-bold text-slate-900">Step 3: Secure Payment</h2>
             </div>
               <div className="flex flex-col sm:flex-row gap-4">
-                <button type="button" onClick={() => setPaymentMethod("STRIPE")} className={`flex-1 p-4 rounded-xl border text-left transition-all ${paymentMethod === "STRIPE" ? "border-sky-600 bg-sky-50/50 ring-2 ring-sky-200" : "border-slate-200 hover:border-slate-300"}`}>
+                <button type="button" onClick={() => setPaymentMethod("STRIPE")} className={`flex-1 p-4 rounded-xl border text-left transition-[border-color,box-shadow,background-color] ${paymentMethod === "STRIPE" ? "border-sky-600 bg-sky-50/50 ring-2 ring-sky-200" : "border-slate-200 hover:border-slate-300"}`}>
                   <div className="flex items-center justify-between mb-2">
                     <strong className="text-sm font-bold text-slate-900 block">Credit Card</strong>
                     <img src="/stripe.png" alt="Stripe" className="h-6 object-contain" />
@@ -842,7 +842,7 @@ export function CheckoutClient({
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("PAYPAL")}
-                    className={`flex-1 p-4 rounded-xl border text-left transition-all ${
+                    className={`flex-1 p-4 rounded-xl border text-left transition-[border-color,box-shadow,background-color] ${
                       paymentMethod === "PAYPAL"
                         ? "border-sky-600 bg-sky-50/50 ring-2 ring-sky-200"
                         : "border-slate-200 hover:border-slate-300"
@@ -866,7 +866,7 @@ export function CheckoutClient({
                   </button>
                 )}
                 {allowCredit && (
-                  <button type="button" onClick={() => setPaymentMethod("PO_NET30")} className={`flex-1 p-4 rounded-xl border text-left transition-all ${paymentMethod === "PO_NET30" ? "border-sky-600 bg-sky-50/50 ring-2 ring-sky-200" : "border-slate-200 hover:border-slate-300"}`}>
+                  <button type="button" onClick={() => setPaymentMethod("PO_NET30")} className={`flex-1 p-4 rounded-xl border text-left transition-[border-color,box-shadow,background-color] ${paymentMethod === "PO_NET30" ? "border-sky-600 bg-sky-50/50 ring-2 ring-sky-200" : "border-slate-200 hover:border-slate-300"}`}>
                     <div className="flex items-center justify-between mb-2">
                       <strong className="text-sm font-bold text-slate-900 block">Commercial Net 30</strong>
                       <svg className="h-6 w-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">

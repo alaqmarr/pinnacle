@@ -3,11 +3,16 @@ import Link from "next/link";
 import { Metadata } from "next";
 import { getGlobalSettings, getPublicSettings } from "@/lib/settings";
 import { ContactForm } from "@/components/storefront/ContactForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Contact & Facility Hours | Pinnacle Distributing",
+  title: "Contact & Facility Hours",
   description:
     "Get in touch with Pinnacle Distributing for commercial freight quotes, product inquiries, warehouse operating hours, and directions to our distribution facility.",
+  alternates: {
+    canonical: "/contact",
+  },
   openGraph: {
     title: "Contact & Facility Hours | Pinnacle Distributing",
     description:
@@ -22,7 +27,13 @@ export default async function ContactPage() {
   const settings = getPublicSettings(rawSettings);
 
   return (
-    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 w-full space-y-12">
+    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto w-full space-y-12">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact & Hours", path: "/contact" },
+        ])}
+      />
       {/* Breadcrumbs */}
       <nav className="flex items-center space-x-2 text-xs text-slate-500">
         <Link href="/" className="hover:text-slate-900 transition-colors">

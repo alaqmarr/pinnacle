@@ -63,14 +63,22 @@ export default async function StorefrontLayout({
   return (
     <SettingsProvider settings={publicSettings}>
       <CartProvider>
-        <div className="flex min-h-screen w-full flex-col bg-slate-50 text-slate-900 font-sans">
+        <div className="flex min-h-dvh w-full flex-col bg-slate-50 text-slate-900 font-sans">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-slate-900 focus:text-white focus:text-sm focus:font-semibold"
+          >
+            Skip to main content
+          </a>
           <Navbar
             companyName={publicSettings.companyName}
             phone={publicSettings.contactPhone}
             categories={categories}
             session={session}
           />
-          <main className="flex-1 w-full">{children}</main>
+          <main id="main-content" className="flex-1 w-full">
+            {children}
+          </main>
           <Footer settings={publicSettings} />
           <CartDrawer session={session} />
         </div>

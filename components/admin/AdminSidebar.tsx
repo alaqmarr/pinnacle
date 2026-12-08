@@ -288,7 +288,7 @@ export default function AdminSidebar({
                 key={item.href}
                 href={item.href}
                 onClick={onCloseMobile}
-                className={`group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-all ${
+                className={`group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${
                   isActive
                     ? "bg-slate-800 text-white shadow-sm border border-slate-700/60"
                     : "text-slate-300 hover:bg-slate-800/60 hover:text-white"

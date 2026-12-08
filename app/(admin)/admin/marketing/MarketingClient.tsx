@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 
 interface MarketingClientProps {
   initialHeadScripts: string;
@@ -20,6 +21,7 @@ export default function MarketingClient({
   const [bodyTopScripts, setBodyTopScripts] = useState(initialBodyTopScripts);
 
   const [isSaving, setIsSaving] = useState(false);
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [status, setStatus] = useState<{
     type: "success" | "error" | null;
     message: string;
@@ -78,10 +80,17 @@ export default function MarketingClient({
   };
 
   const handleClearAll = () => {
-    if (window.confirm("Clear all marketing scripts? This will remove custom tracking on the storefront.")) {
-      setHeadScripts("");
-      setBodyTopScripts("");
-    }
+    setConfirmClearOpen(true);
+  };
+
+  const handleConfirmClearAll = () => {
+    setHeadScripts("");
+    setBodyTopScripts("");
+    setConfirmClearOpen(false);
+    setStatus({
+      type: "success",
+      message: "Cleared script fields. Click 'Save Marketing Scripts' to publish changes.",
+    });
   };
 
   return (
@@ -262,6 +271,15 @@ export default function MarketingClient({
           )}
         </button>
       </div>
+
+      <ConfirmDeleteDialog
+        isOpen={confirmClearOpen}
+        onClose={() => setConfirmClearOpen(false)}
+        onConfirm={handleConfirmClearAll}
+        title="Clear Marketing Scripts"
+        description="Are you sure you want to clear both the header and body script editors? This removes custom tracking code once saved."
+        confirmLabel="Clear Scripts"
+      />
     </form>
   );
 }

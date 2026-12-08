@@ -72,7 +72,7 @@ export default async function AdminDashboardPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/admin/products/new"
-            className="inline-flex items-center px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-500 text-white shadow transition-all focus:outline-none focus:ring-2 focus:ring-sky-400"
+            className="btn-tactile inline-flex items-center px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-500 text-white shadow focus:outline-none focus:ring-2 focus:ring-sky-400"
           >
             <svg className="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -81,13 +81,13 @@ export default async function AdminDashboardPage() {
           </Link>
           <Link
             href="/admin/categories"
-            className="inline-flex items-center px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all"
+            className="btn-tactile inline-flex items-center px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
           >
             Manage Categories
           </Link>
           <Link
             href="/admin/settings"
-            className="inline-flex items-center px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all"
+            className="btn-tactile inline-flex items-center px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
           >
             System Settings
           </Link>

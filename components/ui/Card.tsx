@@ -15,7 +15,7 @@ export function Card({
     <div
       className={`bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden ${
         hoverEffect
-          ? "transition-all duration-200 hover:shadow-md hover:border-slate-300"
+          ? "card-interactive hover:shadow-md hover:border-slate-300"
           : ""
       } ${className}`}
       {...props}

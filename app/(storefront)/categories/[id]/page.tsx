@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { EmptyState } from "@/components/storefront/EmptyState";
 import { Badge } from "@/components/ui/Badge";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBreadcrumbJsonLd, buildCategoryCollectionJsonLd } from "@/lib/seo";
 
 export const revalidate = 3600; // 1-hour ISR revalidation
 
@@ -34,19 +36,22 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   if (!category) {
     return {
-      title: "Category Not Found | Pinnacle Distributing",
+      title: "Category Not Found",
       description: "The requested category could not be located in our catalog.",
     };
   }
 
-  const title = `${category.name} | Industrial Packaging & Janitorial Supplies`;
+  const title = `${category.name} — Wholesale Packaging & Facility Supplies`;
   const description =
     category.description ||
     `Browse commercial ${category.name} available for wholesale dispatch from Pinnacle Distributing.`;
 
   return {
-    title,
+    title: category.name,
     description,
+    alternates: {
+      canonical: `/categories/${category.slug || category.id}`,
+    },
     openGraph: {
       title,
       description,
@@ -87,7 +92,18 @@ export default async function CategoryDetailPage({ params }: CategoryPageProps) 
   }
 
   return (
-    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 w-full">
+    <div className="py-10 px-4 sm:px-6 lg:px-10 xl:px-12 max-w-[1440px] mx-auto w-full">
+      <JsonLd data={buildCategoryCollectionJsonLd(category)} />
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Categories", path: "/categories" },
+          {
+            name: category.name,
+            path: `/categories/${category.slug || category.id}`,
+          },
+        ])}
+      />
       {/* Breadcrumbs */}
       <nav className="flex items-center space-x-2 text-xs text-slate-500 mb-6">
         <Link href="/" className="hover:text-slate-900 transition-colors">

@@ -4,22 +4,170 @@
 
 @layer base {
   :root {
-    --color-navy: 15 23 42;       /* slate-900 */
-    --color-blue: 2 132 199;      /* sky-600 */
-    --color-amber: 245 158 11;    /* amber-500 */
-    --color-surface: 248 250 252; /* slate-50 */
+    --color-brand-navy: #0b1e36;
+    --color-brand-royal: #0f4288;
+    --color-brand-kraft: #b58a59;
+    --color-accent: #0284c7;
+    --color-surface: #f8fafc;
+    --color-surface-card: #ffffff;
+    --color-surface-subtle: #f1f5f9;
+    --color-border: #e2e8f0;
+    --color-ink: #0f172a;
+    --color-ink-muted: #475569;
+
+    --color-navy: 15 23 42;
+    --color-blue: 2 132 199;
+    --color-amber: 245 158 11;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
-    min-height: 100vh;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    min-height: 100dvh;
+    overflow-x: clip;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    caret-color: var(--color-accent);
+  }
+}
+
+@layer utilities {
+  .motion-enter {
+    animation: motionEnter 240ms var(--ease-out) both;
+  }
+
+  .drawer-slide-in {
+    animation: drawerSlideIn 260ms var(--ease-drawer) both;
+  }
+
+  .modal-enter {
+    animation: modalEnter 180ms var(--ease-out) both;
+  }
+
+  .dropdown-enter {
+    transform-origin: top right;
+    animation: dropdownEnter 150ms var(--ease-out) both;
+  }
+
+  .btn-tactile {
+    transition: transform 120ms var(--ease-out), background-color 150ms ease,
+      border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .btn-tactile:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .card-interactive {
+    transition: box-shadow 200ms ease, border-color 200ms ease;
+  }
+
+  .img-zoom-hover {
+    transition: transform 240ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-interactive {
+      transition: transform 200ms var(--ease-out), box-shadow 200ms ease,
+        border-color 200ms ease;
+    }
+
+    .card-interactive:hover {
+      transform: translateY(-2px);
+    }
+
+    .group:hover .img-zoom-hover {
+      transform: scale(1.03);
+    }
+  }
+}
+
+@keyframes motionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0.85;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dropdownEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .motion-enter,
+  .drawer-slide-in,
+  .modal-enter,
+  .dropdown-enter {
+    animation: reducedFade 160ms ease both;
+  }
+
+  .btn-tactile:active:not(:disabled),
+  .card-interactive:hover,
+  .group:hover .img-zoom-hover {
+    transform: none;
+  }
+}
+
+@keyframes reducedFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop-blur-xs,
+  .backdrop-blur-sm {
+    backdrop-filter: none;
+    background-color: rgba(15, 23, 42, 0.88);
   }
 }
 
@@ -48,8 +196,8 @@
   color: #ffffff;
 }
 
-/* Focus-visible custom outline helper */
+/* Instant accessible focus outline */
 *:focus-visible {
-  outline: 2px solid #0284c7;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }

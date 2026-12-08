@@ -354,7 +354,7 @@ export default function PaymentSettingsForm({
         <button
           type="button"
           onClick={() => setActiveTab("paypal")}
-          className={`flex items-center gap-2.5 px-5 py-3 rounded-xl border text-sm font-bold transition-all ${
+          className={`flex items-center gap-2.5 px-5 py-3 rounded-xl border text-sm font-bold transition-colors ${
             activeTab === "paypal"
               ? "bg-white border-sky-600 text-sky-700 shadow-sm ring-2 ring-sky-100"
               : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-white"
@@ -372,7 +372,7 @@ export default function PaymentSettingsForm({
         <button
           type="button"
           onClick={() => setActiveTab("stripe")}
-          className={`flex items-center gap-2.5 px-5 py-3 rounded-xl border text-sm font-bold transition-all ${
+          className={`flex items-center gap-2.5 px-5 py-3 rounded-xl border text-sm font-bold transition-colors ${
             activeTab === "stripe"
               ? "bg-white border-sky-600 text-sky-700 shadow-sm ring-2 ring-sky-100"
               : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-white"
@@ -427,7 +427,7 @@ export default function PaymentSettingsForm({
                     onChange={(e) => setPaypalEnabled(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-sky-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-sky-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-sky-600 transition-colors"></div>
                 </label>
               </div>
             </div>
@@ -444,7 +444,7 @@ export default function PaymentSettingsForm({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                className={`p-4 rounded-xl border cursor-pointer transition-[border-color,box-shadow,background-color] ${
                   paypalSandboxMode
                     ? "bg-white border-amber-500 ring-2 ring-amber-100 shadow-xs"
                     : "bg-white/60 border-slate-200 hover:border-slate-300 text-slate-600"
@@ -475,7 +475,7 @@ export default function PaymentSettingsForm({
               </label>
 
               <label
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                className={`p-4 rounded-xl border cursor-pointer transition-[border-color,box-shadow,background-color] ${
                   !paypalSandboxMode
                     ? "bg-white border-emerald-500 ring-2 ring-emerald-100 shadow-xs"
                     : "bg-white/60 border-slate-200 hover:border-slate-300 text-slate-600"
@@ -771,7 +771,7 @@ export default function PaymentSettingsForm({
                     onChange={(e) => setStripeEnabled(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-sky-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-sky-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-sky-600 transition-colors"></div>
                 </label>
               </div>
             </div>
@@ -788,7 +788,7 @@ export default function PaymentSettingsForm({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                className={`p-4 rounded-xl border cursor-pointer transition-[border-color,box-shadow,background-color] ${
                   stripeTestMode
                     ? "bg-white border-amber-500 ring-2 ring-amber-100 shadow-xs"
                     : "bg-white/60 border-slate-200 hover:border-slate-300 text-slate-600"
@@ -819,7 +819,7 @@ export default function PaymentSettingsForm({
               </label>
 
               <label
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                className={`p-4 rounded-xl border cursor-pointer transition-[border-color,box-shadow,background-color] ${
                   !stripeTestMode
                     ? "bg-white border-emerald-500 ring-2 ring-emerald-100 shadow-xs"
                     : "bg-white/60 border-slate-200 hover:border-slate-300 text-slate-600"

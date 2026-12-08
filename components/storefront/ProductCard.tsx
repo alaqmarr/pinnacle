@@ -62,7 +62,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const productHref = `/products/${product.slug || product.id}`;
 
   return (
-    <div className="group relative flex flex-col rounded-xl border border-slate-200 bg-white shadow-xs transition-all duration-200 hover:shadow-md hover:border-slate-300 overflow-hidden">
+    <div className="card-interactive group relative flex flex-col rounded-xl border border-slate-200 bg-white shadow-xs hover:shadow-md hover:border-slate-300 overflow-hidden min-w-0">
       {/* Product Image Container */}
       <Link
         href={productHref}
@@ -94,12 +94,12 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
 
         {/* Product Visual */}
-        <div className="w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+        <div className="w-full h-full flex items-center justify-center">
           {hasValidImage ? (
             <img
               src={displayImage}
               alt={product.name}
-              className="w-full h-full object-cover block"
+              className="img-zoom-hover w-full h-full object-cover block"
               onError={() => setImgError(true)}
             />
           ) : (
@@ -165,7 +165,7 @@ export function ProductCard({ product }: ProductCardProps) {
                     From
                   </span>
                 )}
-                <span className="text-xl sm:text-2xl font-black text-[#0B1E36] tracking-tight">
+                <span className="text-xl sm:text-2xl font-black text-[#0B1E36] tracking-tight tabular-nums">
                   {formatUSD(product.price)}
                 </span>
               </div>
@@ -184,14 +184,14 @@ export function ProductCard({ product }: ProductCardProps) {
         {hasMultipleVariants ? (
           <Link
             href={productHref}
-            className="w-full text-center font-bold py-3 px-3 text-xs sm:text-sm rounded-lg transition-all duration-300 bg-slate-900 hover:bg-slate-800 text-white block"
+            className="btn-tactile w-full text-center font-bold py-3 px-3 text-xs sm:text-sm rounded-lg bg-slate-900 hover:bg-slate-800 text-white block"
           >
             Select Size ({variantCount}) &rarr;
           </Link>
         ) : ecommerceMode && product.price <= 0 ? (
           <Link
             href={productHref}
-            className="w-full text-center font-bold py-3 px-3 text-xs sm:text-sm rounded-lg transition-all duration-300 bg-amber-600 hover:bg-amber-700 text-white block"
+            className="btn-tactile w-full text-center font-bold py-3 px-3 text-xs sm:text-sm rounded-lg bg-amber-600 hover:bg-amber-700 text-white block"
           >
             Request Quote &rarr;
           </Link>

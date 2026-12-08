@@ -4,12 +4,15 @@ import React, { useState } from "react";
 import { formatUSD } from "@/lib/currency";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 
 export default function FreightClient({ initialMethods }: { initialMethods: any[] }) {
   const [methods, setMethods] = useState(initialMethods);
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [formData, setFormData] = useState({ name: "", description: "", cost: 0, active: true });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
 
   const startEdit = (method: any) => {
     setIsEditing(method.id);
@@ -53,26 +56,44 @@ export default function FreightClient({ initialMethods }: { initialMethods: any[
       }
       
       cancelEdit();
-    } catch (err) {
-      alert("Error saving freight method");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Error saving freight method");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this freight method?")) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsSubmitting(true);
+    setErrorMsg(null);
     try {
-      const res = await fetch(`/api/admin/freight-methods/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed to delete");
-      setMethods(methods.filter((m) => m.id !== id));
-    } catch (err) {
-      alert("Error deleting freight method");
+      const res = await fetch(`/api/admin/freight-methods/${deleteTarget.id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to delete freight method");
+      setMethods(methods.filter((m) => m.id !== deleteTarget.id));
+      setDeleteTarget(null);
+    } catch (err: any) {
+      setErrorMsg(err.message || "Error deleting freight method");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+    <div className="space-y-4">
+      {errorMsg && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm text-red-800 flex items-center justify-between">
+          <span>{errorMsg}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMsg(null)}
+            className="font-semibold hover:text-red-950"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
       <table className="min-w-full divide-y divide-slate-200">
         <thead className="bg-slate-50">
           <tr>
@@ -113,8 +134,8 @@ export default function FreightClient({ initialMethods }: { initialMethods: any[
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
-                    <button onClick={() => startEdit(method)} className="text-sky-600 hover:text-sky-900">Edit</button>
-                    <button onClick={() => handleDelete(method.id)} className="text-red-600 hover:text-red-900">Delete</button>
+                    <button type="button" onClick={() => startEdit(method)} className="text-sky-600 hover:text-sky-900">Edit</button>
+                    <button type="button" onClick={() => setDeleteTarget(method)} className="text-red-600 hover:text-red-900">Delete</button>
                   </td>
                 </>
               )}
@@ -151,6 +172,21 @@ export default function FreightClient({ initialMethods }: { initialMethods: any[
           )}
         </tbody>
       </table>
+      </div>
+      <ConfirmDeleteDialog
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => !isSubmitting && setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Freight Method"
+        description={
+          deleteTarget
+            ? `Are you sure you want to delete "${deleteTarget.name}" (${formatUSD(deleteTarget.cost)})? Customers will no longer see it at checkout.`
+            : ""
+        }
+        confirmLabel="Delete Method"
+        isSubmitting={isSubmitting}
+        error={errorMsg}
+      />
     </div>
   );
 }

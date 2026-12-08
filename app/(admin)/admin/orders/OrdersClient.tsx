@@ -53,6 +53,7 @@ export default function OrdersClient({
   const [search, setSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
   const filteredOrders = orders.filter((o) => {
     const matchesStatus = statusFilter === "ALL" || o.status === statusFilter;
@@ -68,6 +69,7 @@ export default function OrdersClient({
 
   const handleStatusChange = async (orderId: string, newStatus: string) => {
     setIsUpdating(true);
+    setStatusError(null);
     try {
       const res = await fetch(`/api/admin/orders/${orderId}`, {
         method: "PATCH",
@@ -86,7 +88,7 @@ export default function OrdersClient({
         setSelectedOrder((prev) => (prev ? { ...prev, status: newStatus } : null));
       }
     } catch (err: any) {
-      alert(err.message || "Failed to update order status");
+      setStatusError(err.message || "Failed to update order status");
     } finally {
       setIsUpdating(false);
     }
@@ -115,6 +117,18 @@ export default function OrdersClient({
 
   return (
     <div className="space-y-4">
+      {statusError && (
+        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center justify-between">
+          <span>{statusError}</span>
+          <button
+            type="button"
+            onClick={() => setStatusError(null)}
+            className="text-red-700 hover:text-red-900 font-semibold"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       {/* Search and Filters */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex flex-col sm:flex-row items-center gap-3 flex-1">

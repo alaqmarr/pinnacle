@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmDeleteDialog } from "@/components/admin/ConfirmDeleteDialog";
 
 interface AddressItem {
   id: string;
@@ -68,6 +69,7 @@ export default function AccountClient({ user }: { user: UserAccountData }) {
 
   // Delete Confirmation State
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [addressToDelete, setAddressToDelete] = useState<AddressItem | null>(null);
 
   const openAddModal = () => {
     setEditingAddress(null);
@@ -197,9 +199,13 @@ export default function AccountClient({ user }: { user: UserAccountData }) {
     }
   };
 
-  const handleDeleteAddress = async (addrId: string) => {
-    if (!window.confirm("Are you sure you want to delete this address?")) return;
+  const handleDeleteAddress = (addr: AddressItem) => {
+    setAddressToDelete(addr);
+  };
 
+  const handleConfirmDeleteAddress = async () => {
+    if (!addressToDelete) return;
+    const addrId = addressToDelete.id;
     setDeletingId(addrId);
     try {
       const res = await fetch(`/api/account/addresses/${addrId}`, {
@@ -217,6 +223,7 @@ export default function AccountClient({ user }: { user: UserAccountData }) {
         remaining[0].isDefault = true;
       }
       setAddresses(remaining);
+      setAddressToDelete(null);
       setFeedback({ type: "success", message: "Address deleted successfully." });
       setTimeout(() => setFeedback(null), 4000);
     } catch (err: any) {
@@ -434,7 +441,7 @@ export default function AccountClient({ user }: { user: UserAccountData }) {
               {addresses.map((addr) => (
                 <div
                   key={addr.id}
-                  className={`bg-white rounded-2xl border p-6 flex flex-col justify-between shadow-xs transition-all relative ${
+                  className={`bg-white rounded-2xl border p-6 flex flex-col justify-between shadow-xs transition-[border-color,box-shadow] relative ${
                     addr.isDefault
                       ? "border-sky-500 ring-2 ring-sky-500/20"
                       : "border-slate-200 hover:border-slate-300"
@@ -498,7 +505,7 @@ export default function AccountClient({ user }: { user: UserAccountData }) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDeleteAddress(addr.id)}
+                        onClick={() => handleDeleteAddress(addr)}
                         disabled={deletingId === addr.id}
                         className="px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
                       >
@@ -774,6 +781,20 @@ export default function AccountClient({ user }: { user: UserAccountData }) {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDeleteDialog
+        isOpen={Boolean(addressToDelete)}
+        onClose={() => !deletingId && setAddressToDelete(null)}
+        onConfirm={handleConfirmDeleteAddress}
+        title="Delete Saved Address"
+        description={
+          addressToDelete
+            ? `Are you sure you want to remove "${addressToDelete.fullName} — ${addressToDelete.addressLine1}, ${addressToDelete.city}" from your saved addresses?`
+            : ""
+        }
+        confirmLabel="Delete Address"
+        isSubmitting={Boolean(deletingId)}
+      />
     </div>
   );
 }

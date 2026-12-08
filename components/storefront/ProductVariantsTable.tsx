@@ -181,7 +181,7 @@ export function ProductVariantsTable({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Filter by size, SKU, or spec..."
-                className="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full pl-8 pr-3 py-2 text-base sm:text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
               <svg
                 className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -343,7 +343,7 @@ export function ProductVariantsTable({
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         {variant.price > 0 ? (
                           <div>
-                            <span className="font-extrabold text-slate-900 font-mono text-sm">
+                            <span className="font-extrabold text-slate-900 font-mono text-sm tabular-nums">
                               {formatUSD(variant.price)}
                             </span>
                             {variant.priceUnit &&
