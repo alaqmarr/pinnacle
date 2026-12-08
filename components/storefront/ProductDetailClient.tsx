@@ -255,7 +255,14 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
           {/* Stock status */}
           <div className="flex items-center gap-2">
-            {activeInventory > 0 ? (
+            {!ecommerceMode ? (
+              <>
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-500" />
+                <span className="text-xs font-bold text-sky-700 uppercase tracking-wide">
+                  Available to Order
+                </span>
+              </>
+            ) : activeInventory > 0 ? (
               <>
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                 <span className="text-xs font-bold text-emerald-700 uppercase tracking-wide tabular-nums">

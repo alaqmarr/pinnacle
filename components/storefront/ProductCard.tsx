@@ -69,7 +69,7 @@ export function ProductCard({ product }: ProductCardProps) {
         className="relative aspect-square w-full overflow-hidden bg-slate-50 flex items-center justify-center border-b border-slate-100"
       >
         {/* Real Data Badges Only (Featured / Low Stock / Variants Count) */}
-        {(product.featured || isLowStock || variantCount > 0) && (
+        {(product.featured || (ecommerceMode && isLowStock) || variantCount > 0) && (
           <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center gap-1.5 z-10 pointer-events-none">
             {product.featured && (
               <span className="bg-[#0F4288] text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider rounded shadow-xs">
@@ -81,7 +81,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 {variantCount} {variantCount === 1 ? "Size" : "Sizes"}
               </span>
             )}
-            {isLowStock && (
+            {ecommerceMode && isLowStock && (
               <span className="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider rounded">
                 Low Stock ({inventory})
               </span>
@@ -132,10 +132,17 @@ export function ProductCard({ product }: ProductCardProps) {
             ) : (
               <span />
             )}
-            {inventory !== undefined && inventory > 10 && (
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">
-                In Stock
+            {!ecommerceMode ? (
+              <span className="text-[10px] font-semibold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded shrink-0">
+                Available to Order
               </span>
+            ) : (
+              inventory !== undefined &&
+              inventory > 10 && (
+                <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0">
+                  In Stock
+                </span>
+              )
             )}
           </div>
 

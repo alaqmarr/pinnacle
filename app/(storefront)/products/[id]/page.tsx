@@ -218,7 +218,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <div className="flex justify-between py-2 border-b border-slate-100">
             <span className="font-medium text-slate-500">Stock Status:</span>
             <span className="font-bold text-slate-900">
-              {product.inventory > 0 ? `${product.inventory} Units In Stock` : "Available to Order"}
+              {!ecommerceMode
+                ? "Available to Order"
+                : product.inventory > 0
+                  ? `${product.inventory} Units In Stock`
+                  : "Available to Order"}
             </span>
           </div>
           <div className="flex justify-between py-2.5 border-b border-slate-100 text-xs">
